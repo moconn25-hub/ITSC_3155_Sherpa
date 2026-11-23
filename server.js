@@ -172,23 +172,34 @@ async function handleRequest(request, response) {
             if (typeof prompt !== "string" || !prompt.trim()) {
                 return sendJson(response, 400, { error: "Question text is required." });
             }
-            if (!Array.isArray(options) || options.length !== 4) {
-                return sendJson(response, 400, { error: "Exactly four answer options are required." });
+            if (!Array.isArray(options) || options.length < 2 || options.length > 4) {
+                return sendJson(response, 400, { error: "The first two answer options are required." });
             }
-            if (options.some((option) => typeof option.text !== "string" || !option.text.trim())) {
-                return sendJson(response, 400, { error: "All four answer fields are required." });
+            if (options.some((option) =>
+                !option ||
+                typeof option.text !== "string" ||
+                !option.text.trim() ||
+                !Number.isInteger(option.position) ||
+                option.position < 0 ||
+                option.position > 3
+            )) {
+                return sendJson(response, 400, { error: "Each provided answer must have text." });
+            }
+            const positions = new Set(options.map((option) => option.position));
+            if (positions.size !== options.length || !positions.has(0) || !positions.has(1)) {
+                return sendJson(response, 400, { error: "The first two answer options are required." });
             }
             if (!options.some((option) => option.isCorrect === true)) {
-                return sendJson(response, 400, { error: "Check at least one answer as correct." });
+                return sendJson(response, 400, { error: "Check at least one filled answer as correct." });
             }
 
             const question = await runDatabase("create", {
                 courseName: courseName.trim(),
                 prompt: prompt.trim(),
-                options: options.map((option, position) => ({
+                options: options.map((option) => ({
                     text: option.text.trim(),
                     isCorrect: option.isCorrect === true,
-                    position
+                    position: option.position
                 }))
             });
 
