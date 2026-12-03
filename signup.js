@@ -73,16 +73,20 @@ function getSignupDetails() {
   return signup;
 }
 
-async function submitSignup() {
-  if (isSubmitting) {
-    return;
-  }
-
+function passwordsMatch() {
   const password = document.querySelector("#password").value;
   const confirmPassword = document.querySelector("#confirm-password").value;
-  if (password !== confirmPassword) {
-    showStatus("The passwords do not match.");
-    document.querySelector("#confirm-password").focus();
+  if (password === confirmPassword) {
+    return true;
+  }
+
+  showStatus("The passwords do not match.");
+  document.querySelector("#confirm-password").focus();
+  return false;
+}
+
+async function submitSignup() {
+  if (isSubmitting) {
     return;
   }
 
@@ -106,13 +110,8 @@ async function submitSignup() {
     form.querySelectorAll("input, select, button").forEach((control) => {
       control.disabled = true;
     });
-    if (result.user.role === "student") {
-      showStatus(
-        `Your account has been created and your initial roadmap includes ${result.user.roadmapCourseCount} sample courses. Sign in to view your roadmap.`
-      );
-    } else {
-      showStatus("Your account has been created and saved. You can now sign in.");
-    }
+    showStatus("Your account is ready. Opening your roadmap...");
+    window.location.assign("/Signin.html");
   } catch (error) {
     showStatus(error instanceof Error ? error.message : "We could not create your account. Please try again.");
   } finally {
@@ -137,6 +136,10 @@ roleSelect.addEventListener("change", () => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (accountCreated) {
+    return;
+  }
+
+  if (!isAssessingSkills && !passwordsMatch()) {
     return;
   }
 

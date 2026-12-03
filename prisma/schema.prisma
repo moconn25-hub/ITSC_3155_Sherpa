@@ -16,8 +16,8 @@ model User {
   role         String // student, teacher, or employer
   createdAt    DateTime @default(now())
 
-  profile Profile?
-  roadmap Roadmap?
+  profile  Profile?
+  roadmap  Roadmap?
   sessions AuthSession[]
 }
 
@@ -26,9 +26,9 @@ model Profile {
   majorProgramId  String?
   desiredCareerId String?
 
-  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  majorProgram     Program?        @relation("ProfileMajor", fields: [majorProgramId], references: [id])
-  desiredCareer    CareerField?    @relation(fields: [desiredCareerId], references: [id])
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  majorProgram     Program?       @relation("ProfileMajor", fields: [majorProgramId], references: [id])
+  desiredCareer    CareerField?   @relation(fields: [desiredCareerId], references: [id])
   skillAssessments StudentSkill[]
 }
 
@@ -71,6 +71,7 @@ model Skill {
 
   studentAssessments StudentSkill[]
   courseMappings     CourseSkill[]
+  quizQuestions      QuizQuestion[]
 }
 
 model ProgramCourse {
@@ -136,22 +137,77 @@ model Roadmap {
   userId      String   @unique
   generatedAt DateTime @default(now())
 
-  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   courses RoadmapCourse[]
 }
 
 model RoadmapCourse {
-  roadmapId  String
-  courseId   String
-  position   Int
+  roadmapId   String
+  courseId    String
+  position    Int
   completedAt DateTime?
 
-  roadmap    Roadmap   @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
-  course     Course    @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  roadmap      Roadmap       @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  course       Course        @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  quizAttempts QuizAttempt[]
 
   @@id([roadmapId, courseId])
   @@unique([roadmapId, position])
   @@index([courseId])
+}
+
+model QuizQuestion {
+  id          String @id @default(uuid())
+  code        String @unique
+  skillId     String
+  prompt      String
+  explanation String
+
+  skill            Skill                 @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  options          QuizOption[]
+  attemptQuestions QuizAttemptQuestion[]
+
+  @@index([skillId])
+}
+
+model QuizOption {
+  id         String  @id @default(uuid())
+  code       String  @unique
+  questionId String
+  text       String
+  isCorrect  Boolean @default(false)
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+model QuizAttempt {
+  id          String    @id @default(uuid())
+  roadmapId   String
+  courseId    String
+  score       Int?
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+
+  roadmapCourse RoadmapCourse         @relation(fields: [roadmapId, courseId], references: [roadmapId, courseId], onDelete: Cascade)
+  questions     QuizAttemptQuestion[]
+
+  @@index([roadmapId, courseId])
+}
+
+model QuizAttemptQuestion {
+  attemptId        String
+  questionId       String
+  position         Int
+  selectedOptionId String?
+
+  attempt  QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([attemptId, questionId])
+  @@unique([attemptId, position])
+  @@index([questionId])
 }
 
 model AuthSession {

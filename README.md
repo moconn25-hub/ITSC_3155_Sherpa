@@ -30,17 +30,17 @@ The sign-up page creates persistent accounts through the local server. Students 
 Sign in with the email, password, and role used during sign-up. The server verifies the stored password hash and keeps the sign-in session in SQLite; student sign-in loads the existing roadmap and progress rather than generating a replacement. Sessions expire after seven days. The local demo binds only to `127.0.0.1`; production deployment requires HTTPS for secure session cookies.
 
 **Roadmap experience**\
-Students can navigate between Home, Roadmap, Network, and Profile. The roadmap ascends from Base Camp to a Career Summit through numbered, alternating checkpoints; each checkpoint links to course information, and students can mark a course complete. The progress bar is based on saved completed courses. Long routes scroll independently of the student navigation and can be explored by holding and dragging the trail. Seeded courses and their roadmap paths are illustrative samples, not official degree requirements.
+Students can navigate between Home, Roadmap, Network, and Profile. The roadmap ascends from Base Camp to a Career Summit through numbered, alternating checkpoints; each checkpoint links to course details and a skill-aligned mastery test. The course progress bar shows the student's best quiz score, and only a perfect score marks the course mastered. Roadmap progress is based on saved mastered courses. Long routes scroll independently of the student navigation and can be explored by holding and dragging the trail. Seeded courses and their roadmap paths are illustrative samples, not official degree requirements.
 
 **Roadmap data foundation**\
-The Prisma schema contains course/skill relationships, prerequisite links, student skill assessments, and a persisted roadmap per student. The seed command adds illustrative sample courses aligned with the majors and career fields offered on the sign-up page. These sample courses are not official catalog entries or degree requirements.
+The Prisma schema contains course/skill relationships, prerequisite links, student skill assessments, a persisted roadmap per student, and skill-tagged quiz questions and attempts. The seed command adds illustrative sample courses aligned with the majors and career fields offered on the sign-up page, plus a small sample question bank for their skills. These sample courses are not official catalog entries or degree requirements.
 
 The student major choices reflect UNC Charlotte College of Computing and Informatics undergraduate programs: Artificial Intelligence, Computer Science (B.A. and B.S.), Data Science, and Sports Analytics. See the [CCI undergraduate studies page](https://cci.charlotte.edu/academics/undergraduate-studies/) for the current official list.
 
 **Instructions for testing the feature:**\
 [Vitest](https://vitest.dev/guide/#community) has been used for automated testing.\
 Run the full suite with `npm test -- --run` after setting `DATABASE_URL` and applying migrations; the SQLite round-trip test needs a migrated database.\
-Run the sign-up, sign-in, and roadmap-ordering tests with `npm test -- --run src/auth/signup.test.js src/auth/signin.test.js src/roadmap/generate.test.js`.\
+Run the sign-up, sign-in, roadmap-ordering, and mastery-quiz tests with `npm test -- --run src/auth/signup.test.js src/auth/signin.test.js src/roadmap/generate.test.js src/roadmap/quiz.test.js`.\
 Create an account on the sign-up page, then use that role, email, and password to test sign-in. Seeded course data does not create user accounts.
 
 SQLite was used due to it's easy of use and the ability to host a database locally.

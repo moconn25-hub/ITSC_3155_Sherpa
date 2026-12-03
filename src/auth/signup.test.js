@@ -80,6 +80,7 @@ describe("createSignup", () => {
           role: "student"
         })
       },
+      authSession: { create: vi.fn().mockResolvedValue({ id: "session-id" }) },
       program: { findUnique: vi.fn().mockResolvedValue({ id: "program-id" }) },
       careerField: { findUnique: vi.fn().mockResolvedValue({ id: "career-id" }) },
       skill: {
@@ -124,7 +125,7 @@ describe("createSignup", () => {
       $transaction: vi.fn((callback) => callback(transaction))
     };
 
-    await expect(createSignup(prisma, {
+    const result = await createSignup(prisma, {
       firstName: "Sam",
       lastName: "Student",
       email: "sam@example.edu",
@@ -133,7 +134,16 @@ describe("createSignup", () => {
       major: "Computer Science, B.S.",
       career: "Software Developer / Engineer",
       skills: studentSkillAnswers
-    })).resolves.toMatchObject({ id: "student-id", roadmapCourseCount: 2 });
+    });
+
+    expect(result).toMatchObject({
+      user: { id: "student-id", roadmapCourseCount: 2 },
+      token: expect.stringMatching(/^[0-9a-f]{64}$/)
+    });
+    const sessionData = transaction.authSession.create.mock.calls[0][0].data;
+    expect(sessionData.userId).toBe("student-id");
+    expect(sessionData.tokenHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(sessionData.tokenHash).not.toBe(result.token);
 
     expect(transaction.user.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({
@@ -164,11 +174,12 @@ describe("createSignup", () => {
           email: "employer@example.edu",
           role: "employer"
         })
-      }
+      },
+      authSession: { create: vi.fn().mockResolvedValue({ id: "session-id" }) }
     };
     const prisma = { $transaction: vi.fn((callback) => callback(transaction)) };
 
-    await createSignup(prisma, {
+    const result = await createSignup(prisma, {
       firstName: "Ari",
       lastName: "Employer",
       email: "employer@example.edu",
@@ -177,6 +188,8 @@ describe("createSignup", () => {
     });
 
     expect(transaction.user.create).toHaveBeenCalledOnce();
+    expect(transaction.authSession.create).toHaveBeenCalledOnce();
+    expect(result.token).toMatch(/^[0-9a-f]{64}$/);
     expect(transaction.profile).toBeUndefined();
   });
 

@@ -10,9 +10,10 @@ const prerequisiteList = document.querySelector("#course-prerequisite-list");
 const skillSection = document.querySelector("#course-skills");
 const skillList = document.querySelector("#course-skill-list");
 const statusMessage = document.querySelector("#course-status");
-const completeButton = document.querySelector("#complete-course");
+const progressBar = document.querySelector("#course-progress");
+const progressValue = document.querySelector("#course-progress-value");
+const testButton = document.querySelector("#start-course-quiz");
 const courseId = new URLSearchParams(window.location.search).get("id");
-let currentCourse = null;
 let isSaving = false;
 
 function showCourseError(message) {
@@ -32,7 +33,6 @@ function addListItems(list, values, formatValue) {
 
 function renderCourse(entry) {
   const course = entry.course;
-  currentCourse = course;
   courseTitle.textContent = course.title;
   courseCode.textContent = course.code;
   courseDescription.textContent = course.description;
@@ -47,14 +47,20 @@ function renderCourse(entry) {
   skillSection.hidden = course.skills.length === 0;
   addListItems(skillList, course.skills, ({ skill }) => skill.name);
 
+  const scores = (entry.quizAttempts || [])
+    .map(({ score }) => score)
+    .filter((score) => Number.isInteger(score));
+  const bestScore = scores.length ? Math.max(...scores) : 0;
+  progressBar.value = bestScore;
+  progressValue.textContent = scores.length ? `${bestScore}%` : "Not tested";
   if (entry.completedAt) {
-    statusMessage.textContent = "This course is marked completed.";
-    completeButton.hidden = true;
+    statusMessage.textContent = "Course mastered. You earned 100% on the mastery test.";
   } else {
-    statusMessage.textContent = "";
-    completeButton.hidden = false;
-    completeButton.disabled = false;
+    statusMessage.textContent = scores.length
+      ? `Best score: ${bestScore}%. Earn 100% to master this course.`
+      : "Take the mastery test and earn 100% to master this course.";
   }
+  testButton.disabled = false;
   courseView.hidden = false;
 }
 
@@ -93,32 +99,28 @@ async function loadCourse() {
   }
 }
 
-completeButton.addEventListener("click", async () => {
-  if (!currentCourse || isSaving) {
+testButton.addEventListener("click", async () => {
+  if (!courseId || isSaving) {
     return;
   }
   isSaving = true;
-  completeButton.disabled = true;
-  statusMessage.textContent = "Saving your progress...";
+  testButton.disabled = true;
+  statusMessage.textContent = "Preparing your mastery test...";
 
   try {
     const response = await fetch(
-      `/api/roadmap/courses/${encodeURIComponent(currentCourse.id)}`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: true })
-      }
+      `/api/roadmap/courses/${encodeURIComponent(courseId)}/quizzes`,
+      { method: "POST" }
     );
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.error || "We could not save your progress.");
+      throw new Error(result.error || "We could not start the mastery test.");
     }
-    window.location.assign("Signin.html");
+    window.location.assign(`Quiz.html?id=${encodeURIComponent(result.quiz.id)}`);
   } catch (error) {
     statusMessage.textContent =
-      error instanceof Error ? error.message : "We could not save your progress.";
-    completeButton.disabled = false;
+      error instanceof Error ? error.message : "We could not start the mastery test.";
+    testButton.disabled = false;
   } finally {
     isSaving = false;
   }

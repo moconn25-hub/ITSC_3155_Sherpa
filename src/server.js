@@ -10,6 +10,12 @@ const {
   signOut,
   SigninError
 } = require("./auth/signin");
+const {
+  getCourseQuiz,
+  QuizError,
+  startCourseQuiz,
+  submitCourseQuiz
+} = require("./roadmap/quiz");
 
 const root = path.resolve(__dirname, "..");
 const port = Number(process.env.PORT) || 3000;
@@ -18,8 +24,20 @@ const publicFiles = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/Course.html": ["Course.html", "text/html; charset=utf-8"],
+  "/Quiz.html": ["Quiz.html", "text/html; charset=utf-8"],
   "/Signin.html": ["Signin.html", "text/html; charset=utf-8"],
   "/course.js": ["course.js", "text/javascript; charset=utf-8"],
+  "/quiz.js": ["quiz.js", "text/javascript; charset=utf-8"],
+  "/course-detail.css": ["course-detail.css", "text/css; charset=utf-8"],
+  "/quiz.css": ["quiz.css", "text/css; charset=utf-8"],
+  "/quiz-assets/ios-signal.svg": ["quiz-assets/ios-signal.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/ios-wifi.svg": ["quiz-assets/ios-wifi.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/ios-battery.svg": ["quiz-assets/ios-battery.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/close.svg": ["quiz-assets/close.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/course.svg": ["quiz-assets/course.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/selected-answer.svg": ["quiz-assets/selected-answer.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/chevron-left.svg": ["quiz-assets/chevron-left.svg", "image/svg+xml; charset=utf-8"],
+  "/quiz-assets/chevron-right.svg": ["quiz-assets/chevron-right.svg", "image/svg+xml; charset=utf-8"],
   "/signin.css": ["signin.css", "text/css; charset=utf-8"],
   "/signin.js": ["signin.js", "text/javascript; charset=utf-8"],
   "/signup.js": ["signup.js", "text/javascript; charset=utf-8"]
@@ -73,7 +91,7 @@ function sessionPayload(session) {
 
 async function readJson(request) {
   if (!request.headers["content-type"]?.startsWith("application/json")) {
-    const error = new Error("Send account details as JSON.");
+    const error = new Error("Send request details as JSON.");
     error.statusCode = 415;
     throw error;
   }
@@ -83,7 +101,7 @@ async function readJson(request) {
   for await (const chunk of request) {
     size += chunk.length;
     if (size > maxRequestBytes) {
-      const error = new Error("Sign-up request is too large.");
+      const error = new Error("Request body is too large.");
       error.statusCode = 413;
       throw error;
     }
@@ -93,7 +111,7 @@ async function readJson(request) {
   try {
     return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch {
-    const error = new Error("Send valid JSON sign-up details.");
+    const error = new Error("Send valid JSON request details.");
     error.statusCode = 400;
     throw error;
   }
@@ -101,8 +119,10 @@ async function readJson(request) {
 
 async function handleSignup(request, response) {
   try {
-    const user = await createSignup(prisma, await readJson(request));
-    sendJson(response, 201, { user });
+    const { user, token } = await createSignup(prisma, await readJson(request));
+    sendJson(response, 201, { user }, {
+      "Set-Cookie": sessionCookie(token, 7 * 24 * 60 * 60)
+    });
   } catch (error) {
     if (error instanceof SignupValidationError || error instanceof DuplicateEmailError) {
       sendJson(response, error.statusCode, { error: error.message });
@@ -183,8 +203,82 @@ async function handleCourseCompletion(request, response, courseId) {
   }
 }
 
+async function handleQuizStart(request, response, courseId) {
+  try {
+    const quiz = await startCourseQuiz(
+      prisma,
+      getCookie(request, "sherpa_session"),
+      courseId
+    );
+    sendJson(response, 201, { quiz });
+  } catch (error) {
+    if (error instanceof SigninError || error instanceof QuizError) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+    console.error("Could not start course mastery test:", error);
+    sendJson(response, 500, { error: "We could not start this course mastery test." });
+  }
+}
+
+async function handleQuizAttempt(request, response, attemptId, submit) {
+  try {
+    const quiz = submit
+      ? await submitCourseQuiz(
+          prisma,
+          getCookie(request, "sherpa_session"),
+          attemptId,
+          (await readJson(request)).answers
+        )
+      : await getCourseQuiz(prisma, getCookie(request, "sherpa_session"), attemptId);
+    sendJson(response, 200, { quiz });
+  } catch (error) {
+    if (error instanceof SigninError || error instanceof QuizError) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+    if (error.statusCode) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+    console.error("Could not process course mastery test:", error);
+    sendJson(response, 500, { error: "We could not process this course mastery test." });
+  }
+}
+
 async function handleRequest(request, response) {
   const pathname = new URL(request.url, "http://localhost").pathname;
+  const courseQuizMatch = pathname.match(/^\/api\/roadmap\/courses\/([^/]+)\/quizzes$/);
+  if (courseQuizMatch) {
+    if (request.method !== "POST") {
+      response.setHeader("Allow", "POST");
+      sendJson(response, 405, { error: "Use POST to start a course mastery test." });
+      return;
+    }
+    await handleQuizStart(request, response, decodeURIComponent(courseQuizMatch[1]));
+    return;
+  }
+
+  const quizAttemptMatch = pathname.match(/^\/api\/roadmap\/quizzes\/([^/]+)(\/submit)?$/);
+  if (quizAttemptMatch) {
+    const submit = Boolean(quizAttemptMatch[2]);
+    const allowedMethod = submit ? "POST" : "GET";
+    if (request.method !== allowedMethod) {
+      response.setHeader("Allow", allowedMethod);
+      sendJson(response, 405, {
+        error: submit ? "Use POST to submit this mastery test." : "Use GET to load this mastery test."
+      });
+      return;
+    }
+    await handleQuizAttempt(
+      request,
+      response,
+      decodeURIComponent(quizAttemptMatch[1]),
+      submit
+    );
+    return;
+  }
+
   const roadmapCourseMatch = pathname.match(/^\/api\/roadmap\/courses\/([^/]+)$/);
   if (roadmapCourseMatch) {
     if (request.method !== "PATCH") {

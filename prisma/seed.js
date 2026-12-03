@@ -1,4 +1,5 @@
 const { PrismaClient } = require("@prisma/client");
+const { seedQuizQuestions } = require("./quiz-seed");
 
 const prisma = new PrismaClient();
 
@@ -288,6 +289,8 @@ async function seed() {
       });
     }
   }
+
+  await seedQuizQuestions(prisma);
 }
 
 seed()
