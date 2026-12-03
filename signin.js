@@ -84,7 +84,7 @@ function renderStudentRoadmap(user) {
     link.dataset.completed = entry.completedAt ? "true" : "false";
     link.setAttribute(
       "aria-label",
-      `Checkpoint ${index + 1}, ${entry.course.code}, ${entry.course.title}, ${entry.completedAt ? "completed" : "open course details"}`
+      `Checkpoint ${index + 1}, ${entry.course.code}, ${entry.course.title}, ${entry.completedAt ? "mastered" : "open course details"}`
     );
     const code = document.createElement("span");
     const title = document.createElement("strong");
@@ -93,7 +93,7 @@ function renderStudentRoadmap(user) {
     code.textContent = entry.course.code;
     title.textContent = entry.course.title;
     status.className = "course-flag-status";
-    status.textContent = entry.completedAt ? "Completed" : "View course";
+    status.textContent = entry.completedAt ? "Mastered" : "View course";
     link.append(code, title, status);
     item.append(link);
     list.append(item);

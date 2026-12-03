@@ -21,6 +21,18 @@ function hashSessionToken(token) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+async function createSession(prisma, userId, now = new Date()) {
+  const token = randomBytes(32).toString("hex");
+  await prisma.authSession.create({
+    data: {
+      userId,
+      tokenHash: hashSessionToken(token),
+      expiresAt: new Date(now.getTime() + sessionLifetimeMs)
+    }
+  });
+  return token;
+}
+
 async function passwordMatches(password, storedHash) {
   if (typeof storedHash !== "string") {
     return false;
@@ -75,14 +87,7 @@ async function signIn(prisma, input, now = new Date()) {
     throw new SigninError("The role, email, or password is incorrect.", 401);
   }
 
-  const token = randomBytes(32).toString("hex");
-  await prisma.authSession.create({
-    data: {
-      userId: user.id,
-      tokenHash: hashSessionToken(token),
-      expiresAt: new Date(now.getTime() + sessionLifetimeMs)
-    }
-  });
+  const token = await createSession(prisma, user.id, now);
 
   return {
     token,
@@ -126,6 +131,10 @@ async function getSession(prisma, token, now = new Date()) {
                 select: {
                   position: true,
                   completedAt: true,
+                  quizAttempts: {
+                    where: { submittedAt: { not: null } },
+                    select: { score: true, submittedAt: true }
+                  },
                   course: {
                     select: {
                       id: true,
@@ -172,7 +181,6 @@ async function setCourseCompletion(prisma, token, courseId, completed, now = new
   if (typeof completed !== "boolean" || typeof courseId !== "string" || !courseId) {
     throw new SigninError("Choose a valid course completion status.", 400);
   }
-
   const session = await getSession(prisma, token, now);
   if (!session) {
     throw new SigninError("Please sign in to update your roadmap.", 401);
@@ -192,6 +200,9 @@ async function setCourseCompletion(prisma, token, courseId, completed, now = new
   });
   if (!entry) {
     throw new SigninError("That course is not on your roadmap.", 404);
+  }
+  if (completed) {
+    throw new SigninError("Course mastery can only be recorded by earning 100% on its quiz.", 409);
   }
 
   await prisma.roadmapCourse.update({
@@ -216,6 +227,7 @@ async function signOut(prisma, token) {
 
 module.exports = {
   SigninError,
+  createSession,
   getSession,
   passwordMatches,
   setCourseCompletion,

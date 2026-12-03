@@ -159,7 +159,7 @@ describe("session lifecycle", () => {
       roadmapCourse
     };
 
-    await setCourseCompletion(prisma, token, "course-id", true, now);
+    await setCourseCompletion(prisma, token, "course-id", false, now);
     expect(roadmapCourse.findUnique).toHaveBeenCalledWith({
       where: {
         roadmapId_courseId: { roadmapId: "roadmap-id", courseId: "course-id" }
@@ -170,11 +170,47 @@ describe("session lifecycle", () => {
       where: {
         roadmapId_courseId: { roadmapId: "roadmap-id", courseId: "course-id" }
       },
-      data: { completedAt: now }
+      data: { completedAt: null }
     });
   });
 
-  it("refuses to update a course not in the signed-in student's roadmap", async () => {
+  it("does not allow completion without a mastery quiz", async () => {
+    const token = "56".repeat(32);
+    const prisma = {
+      authSession: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "session-id",
+          expiresAt: new Date("2026-01-10T00:00:00Z"),
+          user: {
+            id: "student-id",
+            role: "student",
+            roadmap: { id: "roadmap-id", courses: [] }
+          }
+        })
+      },
+      roadmapCourse: {
+        findUnique: vi.fn().mockResolvedValue({
+          roadmapId: "roadmap-id",
+          courseId: "course-id"
+        }),
+        update: vi.fn()
+      }
+    };
+
+    await expect(setCourseCompletion(
+      prisma,
+      token,
+      "course-id",
+      true,
+      new Date("2026-01-03T00:00:00Z")
+    ))
+      .rejects.toMatchObject({ statusCode: 409 });
+    expect(prisma.authSession.findUnique).toHaveBeenCalled();
+    expect(prisma.roadmapCourse.findUnique).toHaveBeenCalled();
+    expect(prisma.roadmapCourse.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses to clear completion for a course not in the signed-in student's roadmap", async () => {
     const token = "34".repeat(32);
     const prisma = {
       authSession: {
@@ -202,7 +238,7 @@ describe("session lifecycle", () => {
       prisma,
       token,
       "not-on-roadmap",
-      true,
+      false,
       new Date("2026-01-03T00:00:00Z")
     )).rejects.toMatchObject({ statusCode: 404 });
     expect(prisma.roadmapCourse.update).not.toHaveBeenCalled();

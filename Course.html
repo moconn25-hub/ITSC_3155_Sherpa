@@ -5,28 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f7f9fc">
     <link rel="stylesheet" href="signin.css">
+    <link rel="stylesheet" href="course-detail.css">
     <script src="course.js" defer></script>
     <title>Course details | Sherpa</title>
   </head>
   <body>
-    <main>
-      <section id="course-view" aria-labelledby="course-heading" hidden>
+    <main class="course-page">
+      <section id="course-view" class="course-view" aria-labelledby="course-heading" hidden>
         <a class="back-link" href="Signin.html">Back to roadmap</a>
         <p class="dashboard-eyebrow">Roadmap course</p>
-        <h1 id="course-heading"></h1>
-        <p id="course-code" class="course-code"></p>
-        <p id="course-description"></p>
+        <section class="course-progress-card" aria-label="Course quiz progress">
+          <div class="course-progress-heading">
+            <span>Course progress</span>
+            <strong id="course-progress-value">Not tested</strong>
+          </div>
+          <progress id="course-progress" max="100" value="0" aria-label="Best course quiz score"></progress>
+        </section>
+        <section class="course-identity-card">
+          <p id="course-code" class="course-code"></p>
+          <h1 id="course-heading"></h1>
+        </section>
         <p id="course-sample-note" class="roadmap-note"></p>
-        <section id="course-prerequisites" aria-labelledby="prerequisites-heading" hidden>
+        <section class="course-info-section" aria-labelledby="course-info-heading">
+          <h2 id="course-info-heading">Course info</h2>
+          <p id="course-description" class="course-info-card"></p>
+        </section>
+        <section id="course-prerequisites" class="course-info-section" aria-labelledby="prerequisites-heading" hidden>
           <h2 id="prerequisites-heading">Prerequisites</h2>
-          <ul id="course-prerequisite-list"></ul>
+          <ul id="course-prerequisite-list" class="course-list"></ul>
         </section>
-        <section id="course-skills" aria-labelledby="skills-heading" hidden>
-          <h2 id="skills-heading">Skills covered</h2>
-          <ul id="course-skill-list"></ul>
+        <section class="mastery-section" aria-labelledby="mastery-heading">
+          <h2 id="mastery-heading">Mastery</h2>
+          <div class="mastery-card">
+            <p>Score 100% on the test to master this course and move up your roadmap.</p>
+            <button id="start-course-quiz" class="panel-action" type="button">Test Me</button>
+            <p id="course-status" role="status" aria-live="polite"></p>
+          </div>
         </section>
-        <p id="course-status" role="status" aria-live="polite"></p>
-        <button id="complete-course" class="signout-button" type="button" hidden>Mark as completed</button>
+        <section id="course-skills" class="skills-section" aria-labelledby="skills-heading" hidden>
+          <h2 id="skills-heading">Skills</h2>
+          <div class="skills-card">
+            <p>Skills acquired from this course</p>
+            <ul id="course-skill-list" class="course-list"></ul>
+          </div>
+        </section>
       </section>
       <section id="course-error-view" aria-labelledby="course-error-heading" hidden>
         <p class="dashboard-eyebrow">Sherpa roadmap</p>

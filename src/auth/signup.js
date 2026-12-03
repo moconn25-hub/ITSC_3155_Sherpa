@@ -1,6 +1,7 @@
 const { promisify } = require("node:util");
 const { randomBytes, scrypt: scryptCallback } = require("node:crypto");
 const { generateStudentRoadmap } = require("../roadmap/generate");
+const { createSession } = require("./signin");
 
 const scrypt = promisify(scryptCallback);
 
@@ -115,9 +116,10 @@ async function createSignup(prisma, input) {
         },
         select: { id: true, email: true, firstName: true, lastName: true, role: true }
       });
+      const token = await createSession(transaction, user.id);
 
       if (signup.role !== "student") {
-        return { ...user, roadmapCourseCount: 0 };
+        return { user: { ...user, roadmapCourseCount: 0 }, token };
       }
 
       const [major, career, skills] = await Promise.all([
@@ -164,7 +166,7 @@ async function createSignup(prisma, input) {
         }))
       });
 
-      return { ...user, roadmapCourseCount };
+      return { user: { ...user, roadmapCourseCount }, token };
     });
   } catch (error) {
     if (error && error.code === "P2002") {
