@@ -19,14 +19,18 @@ describe("normalizeSignup", () => {
       lastName: " Rivera ",
       email: "  ALEX@EXAMPLE.EDU ",
       password: "A-long-demo-password",
-      role: "teacher"
+      role: "teacher",
+      school: "UNC Charlotte",
+      concentration: "Computer Science, B.S."
     });
 
     expect(result).toMatchObject({
       firstName: "Alex",
       lastName: "Rivera",
       email: "alex@example.edu",
-      role: "teacher"
+      role: "teacher",
+      school: "UNC Charlotte",
+      concentration: "Computer Science, B.S."
     });
     expect(result).not.toHaveProperty("skills");
   });
@@ -39,6 +43,7 @@ describe("normalizeSignup", () => {
       password: "A-long-demo-password",
       role: "student",
       major: "Computer Science, B.S.",
+      yearClassification: "Junior",
       career: "Software Developer / Engineer",
       skills: studentSkillAnswers
     });
@@ -56,6 +61,7 @@ describe("normalizeSignup", () => {
       password: "A-long-demo-password",
       role: "student",
       major: "Computer Science, B.S.",
+      yearClassification: "Junior",
       career: "Software Developer / Engineer",
       skills: studentSkillAnswers.slice(0, 5)
     };
@@ -64,6 +70,11 @@ describe("normalizeSignup", () => {
     expect(() => normalizeSignup({
       ...signupDetails,
       password: "short",
+      skills: studentSkillAnswers
+    })).toThrow(SignupValidationError);
+    expect(() => normalizeSignup({
+      ...signupDetails,
+      yearClassification: "Alumni",
       skills: studentSkillAnswers
     })).toThrow(SignupValidationError);
   });
@@ -132,6 +143,7 @@ describe("createSignup", () => {
       password: "A-long-demo-password",
       role: "student",
       major: "Computer Science, B.S.",
+      yearClassification: "Junior",
       career: "Software Developer / Engineer",
       skills: studentSkillAnswers
     });
@@ -154,7 +166,8 @@ describe("createSignup", () => {
       data: {
         userId: "student-id",
         majorProgramId: "program-id",
-        desiredCareerId: "career-id"
+        desiredCareerId: "career-id",
+        yearClassification: "Junior"
       }
     });
     expect(savedSkills).toHaveLength(6);
@@ -166,7 +179,7 @@ describe("createSignup", () => {
     });
   });
 
-  it("does not create student profile data for an employer", async () => {
+  it("saves employer profile details", async () => {
     const transaction = {
       user: {
         create: vi.fn().mockResolvedValue({
@@ -175,7 +188,8 @@ describe("createSignup", () => {
           role: "employer"
         })
       },
-      authSession: { create: vi.fn().mockResolvedValue({ id: "session-id" }) }
+      authSession: { create: vi.fn().mockResolvedValue({ id: "session-id" }) },
+      profile: { create: vi.fn().mockResolvedValue({}) }
     };
     const prisma = { $transaction: vi.fn((callback) => callback(transaction)) };
 
@@ -184,13 +198,59 @@ describe("createSignup", () => {
       lastName: "Employer",
       email: "employer@example.edu",
       password: "A-long-demo-password",
-      role: "employer"
+      role: "employer",
+      organization: "Sherpa Labs",
+      jobTitle: "Talent Partner"
     });
 
     expect(transaction.user.create).toHaveBeenCalledOnce();
     expect(transaction.authSession.create).toHaveBeenCalledOnce();
     expect(result.token).toMatch(/^[0-9a-f]{64}$/);
-    expect(transaction.profile).toBeUndefined();
+    expect(transaction.profile.create).toHaveBeenCalledWith({
+      data: {
+        userId: "employer-id",
+        organization: "Sherpa Labs",
+        jobTitle: "Talent Partner"
+      }
+    });
+  });
+
+  it("saves a teacher profile with a catalog-backed concentration", async () => {
+    const transaction = {
+      user: {
+        create: vi.fn().mockResolvedValue({
+          id: "teacher-id",
+          email: "teacher@example.edu",
+          role: "teacher"
+        })
+      },
+      authSession: { create: vi.fn().mockResolvedValue({ id: "session-id" }) },
+      program: { findUnique: vi.fn().mockResolvedValue({ id: "program-id" }) },
+      profile: { create: vi.fn().mockResolvedValue({}) }
+    };
+    const prisma = { $transaction: vi.fn((callback) => callback(transaction)) };
+
+    await createSignup(prisma, {
+      firstName: "Renee",
+      lastName: "Teacher",
+      email: "teacher@example.edu",
+      password: "A-long-demo-password",
+      role: "teacher",
+      school: "UNC Charlotte",
+      concentration: "Computer Science, B.S."
+    });
+
+    expect(transaction.program.findUnique).toHaveBeenCalledWith({
+      where: { name: "Computer Science, B.S." },
+      select: { id: true }
+    });
+    expect(transaction.profile.create).toHaveBeenCalledWith({
+      data: {
+        userId: "teacher-id",
+        school: "UNC Charlotte",
+        majorProgramId: "program-id"
+      }
+    });
   });
 
   it("returns a clear conflict for duplicate email addresses", async () => {
@@ -207,7 +267,9 @@ describe("createSignup", () => {
       lastName: "Student",
       email: "sam@example.edu",
       password: "A-long-demo-password",
-      role: "teacher"
+      role: "teacher",
+      school: "UNC Charlotte",
+      concentration: "Computer Science, B.S."
     })).rejects.toBeInstanceOf(DuplicateEmailError);
   });
 });

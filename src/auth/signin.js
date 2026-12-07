@@ -118,6 +118,11 @@ async function getSession(prisma, token, now = new Date()) {
           role: true,
           profile: {
             select: {
+              yearClassification: true,
+              school: true,
+              organization: true,
+              jobTitle: true,
+              profilePictureMimeType: true,
               majorProgram: { select: { name: true } },
               desiredCareer: { select: { name: true } }
             }

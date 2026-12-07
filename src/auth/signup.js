@@ -13,6 +13,7 @@ const studentSkills = [
   "Computer Systems",
   "Databases"
 ];
+const yearClassifications = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"];
 
 class SignupValidationError extends Error {
   constructor(message) {
@@ -63,34 +64,44 @@ function normalizeSignup(input) {
   }
 
   const signup = { firstName, lastName, email, password: input.password, role };
-  if (role !== "student") {
-    return signup;
-  }
-
-  signup.major = requiredText(input.major, "Major", 120);
-  signup.career = requiredText(input.career, "Career field", 120);
-  if (!Array.isArray(input.skills) || input.skills.length !== studentSkills.length) {
-    throw new SignupValidationError("Answer every skill question to continue.");
-  }
-
-  const answers = new Map();
-  for (const answer of input.skills) {
-    if (
-      !answer ||
-      typeof answer !== "object" ||
-      !studentSkills.includes(answer.name) ||
-      !["yes", "no"].includes(answer.answer) ||
-      answers.has(answer.name)
-    ) {
-      throw new SignupValidationError("Provide one Yes or No answer for each listed skill.");
+  if (role === "student") {
+    signup.major = requiredText(input.major, "Major", 120);
+    signup.career = requiredText(input.career, "Career field", 120);
+    signup.yearClassification = requiredText(input.yearClassification, "Year classification", 30);
+    if (!yearClassifications.includes(signup.yearClassification)) {
+      throw new SignupValidationError("Choose a valid year classification.");
     }
-    answers.set(answer.name, answer.answer === "yes");
+
+    if (!Array.isArray(input.skills) || input.skills.length !== studentSkills.length) {
+      throw new SignupValidationError("Answer every skill question to continue.");
+    }
+
+    const answers = new Map();
+    for (const answer of input.skills) {
+      if (
+        !answer ||
+        typeof answer !== "object" ||
+        !studentSkills.includes(answer.name) ||
+        !["yes", "no"].includes(answer.answer) ||
+        answers.has(answer.name)
+      ) {
+        throw new SignupValidationError("Provide one Yes or No answer for each listed skill.");
+      }
+      answers.set(answer.name, answer.answer === "yes");
+    }
+
+    if (answers.size !== studentSkills.length) {
+      throw new SignupValidationError("Answer every skill question to continue.");
+    }
+    signup.skills = Array.from(answers, ([name, knowsSkill]) => ({ name, knowsSkill }));
+  } else if (role === "teacher") {
+    signup.school = requiredText(input.school, "School", 120);
+    signup.concentration = requiredText(input.concentration, "Concentration", 120);
+  } else {
+    signup.organization = requiredText(input.organization, "Organization", 120);
+    signup.jobTitle = requiredText(input.jobTitle, "Role", 120);
   }
 
-  if (answers.size !== studentSkills.length) {
-    throw new SignupValidationError("Answer every skill question to continue.");
-  }
-  signup.skills = Array.from(answers, ([name, knowsSkill]) => ({ name, knowsSkill }));
   return signup;
 }
 
@@ -118,7 +129,32 @@ async function createSignup(prisma, input) {
       });
       const token = await createSession(transaction, user.id);
 
-      if (signup.role !== "student") {
+      if (signup.role === "teacher") {
+        const concentration = await transaction.program.findUnique({
+          where: { name: signup.concentration },
+          select: { id: true }
+        });
+        if (!concentration) {
+          throw new SignupValidationError("Choose a valid teaching concentration.");
+        }
+        await transaction.profile.create({
+          data: {
+            userId: user.id,
+            school: signup.school,
+            majorProgramId: concentration.id
+          }
+        });
+        return { user: { ...user, roadmapCourseCount: 0 }, token };
+      }
+
+      if (signup.role === "employer") {
+        await transaction.profile.create({
+          data: {
+            userId: user.id,
+            organization: signup.organization,
+            jobTitle: signup.jobTitle
+          }
+        });
         return { user: { ...user, roadmapCourseCount: 0 }, token };
       }
 
@@ -142,7 +178,8 @@ async function createSignup(prisma, input) {
         data: {
           userId: user.id,
           majorProgramId: major.id,
-          desiredCareerId: career.id
+          desiredCareerId: career.id,
+          yearClassification: signup.yearClassification
         }
       });
 

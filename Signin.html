@@ -150,10 +150,34 @@
         <section class="student-panel destination-panel" data-student-panel="profile" aria-labelledby="student-profile-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Your account</p>
           <h2 id="student-profile-heading">Profile</h2>
+          <div class="profile-picture-control" data-profile-picture-control="student">
+            <input class="profile-picture-input" id="student-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload professional headshot" data-profile-picture-input>
+            <label class="profile-picture-picker" for="student-profile-picture">
+              <span class="profile-picture-bubble">
+                <img class="profile-picture-preview" alt="" hidden>
+                <span class="profile-picture-placeholder" aria-hidden="true">+</span>
+              </span>
+              <span class="profile-picture-help">Upload professional headshot</span>
+            </label>
+            <p class="profile-picture-status" role="status" aria-live="polite"></p>
+          </div>
           <p id="profile-name"></p>
           <p id="profile-email"></p>
           <p id="profile-major"></p>
           <p id="profile-career"></p>
+          <form class="account-profile-form" data-profile-form="student">
+            <label for="profile-year-classification">Year classification</label>
+            <select id="profile-year-classification" name="yearClassification" required>
+              <option value="" disabled>Select your year</option>
+              <option value="Freshman">Freshman</option>
+              <option value="Sophomore">Sophomore</option>
+              <option value="Junior">Junior</option>
+              <option value="Senior">Senior</option>
+              <option value="Graduate">Graduate</option>
+            </select>
+            <button type="submit">Save profile</button>
+            <p class="profile-save-status" role="status" aria-live="polite"></p>
+          </form>
           <button class="signout-button" type="button" data-signout>Sign out</button>
         </section>
         <nav class="student-nav" aria-label="Student navigation">
@@ -247,9 +271,35 @@
         <section class="role-panel destination-panel" data-role-panel="profile" aria-labelledby="teacher-profile-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Your account</p>
           <h2 id="teacher-profile-heading">Profile</h2>
+          <div class="profile-picture-control" data-profile-picture-control="teacher">
+            <input class="profile-picture-input" id="teacher-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload professional headshot" data-profile-picture-input>
+            <label class="profile-picture-picker" for="teacher-profile-picture">
+              <span class="profile-picture-bubble">
+                <img class="profile-picture-preview" alt="" hidden>
+                <span class="profile-picture-placeholder" aria-hidden="true">+</span>
+              </span>
+              <span class="profile-picture-help">Upload professional headshot</span>
+            </label>
+            <p class="profile-picture-status" role="status" aria-live="polite"></p>
+          </div>
           <p class="role-profile-name"></p>
           <p class="role-profile-email"></p>
           <p>Teacher</p>
+          <form class="account-profile-form" data-profile-form="teacher">
+            <label for="profile-school">School</label>
+            <input id="profile-school" name="school" type="text" maxlength="120" required>
+            <label for="profile-teacher-concentration">Concentration</label>
+            <select id="profile-teacher-concentration" name="concentration" required>
+              <option value="" disabled>Select your concentration</option>
+              <option value="Artificial Intelligence, B.S.">Artificial Intelligence, B.S.</option>
+              <option value="Computer Science, B.A.">Computer Science, B.A.</option>
+              <option value="Computer Science, B.S.">Computer Science, B.S.</option>
+              <option value="Data Science, B.S.">Data Science, B.S.</option>
+              <option value="Sports Analytics, B.S.">Sports Analytics, B.S.</option>
+            </select>
+            <button type="submit">Save profile</button>
+            <p class="profile-save-status" role="status" aria-live="polite"></p>
+          </form>
           <button class="signout-button" type="button" data-signout>Sign out</button>
         </section>
         <nav class="role-nav" aria-label="Teacher navigation">
@@ -322,9 +372,28 @@
         <section class="role-panel destination-panel" data-role-panel="profile" aria-labelledby="employer-profile-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Your account</p>
           <h2 id="employer-profile-heading">Profile</h2>
+          <div class="profile-picture-control" data-profile-picture-control="employer">
+            <input class="profile-picture-input" id="employer-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload professional headshot" data-profile-picture-input>
+            <label class="profile-picture-picker" for="employer-profile-picture">
+              <span class="profile-picture-bubble">
+                <img class="profile-picture-preview" alt="" hidden>
+                <span class="profile-picture-placeholder" aria-hidden="true">+</span>
+              </span>
+              <span class="profile-picture-help">Upload professional headshot</span>
+            </label>
+            <p class="profile-picture-status" role="status" aria-live="polite"></p>
+          </div>
           <p class="role-profile-name"></p>
           <p class="role-profile-email"></p>
           <p>Employer</p>
+          <form class="account-profile-form" data-profile-form="employer">
+            <label for="profile-organization">Organization</label>
+            <input id="profile-organization" name="organization" type="text" maxlength="120" required>
+            <label for="profile-job-title">Role</label>
+            <input id="profile-job-title" name="jobTitle" type="text" maxlength="120" required>
+            <button type="submit">Save profile</button>
+            <p class="profile-save-status" role="status" aria-live="polite"></p>
+          </form>
           <button class="signout-button" type="button" data-signout>Sign out</button>
         </section>
         <nav class="role-nav" aria-label="Employer navigation">

@@ -252,10 +252,10 @@ document.addEventListener("DOMContentLoaded", () => {
       identity.className = "post-author-identity";
       const name = document.createElement("strong");
       name.textContent = post.creator.name;
-      const roleAndIndustry = document.createElement("span");
+      const roleAndDetails = document.createElement("span");
       const role = post.creator.role.charAt(0).toUpperCase() + post.creator.role.slice(1);
-      roleAndIndustry.textContent = `${role} · ${post.creator.industry}`;
-      identity.append(name, roleAndIndustry);
+      roleAndDetails.textContent = `${role} · ${post.creator.details}`;
+      identity.append(name, roleAndDetails);
       author.append(avatar, identity);
 
       const createdAt = new Date(post.createdAt);
@@ -277,7 +277,276 @@ document.addEventListener("DOMContentLoaded", () => {
       const body = document.createElement("p");
       body.className = "community-post-body";
       body.textContent = post.body;
-      article.append(author, subject, title, body);
+
+      const actions = document.createElement("div");
+      actions.className = "post-actions";
+      const likeButton = document.createElement("button");
+      likeButton.className = "post-like-button";
+      likeButton.type = "button";
+      const likeIcon = document.createElement("span");
+      likeIcon.className = "post-like-icon";
+      likeIcon.setAttribute("aria-hidden", "true");
+      const likeLabel = document.createElement("span");
+      const likeCount = document.createElement("span");
+      likeCount.className = "post-like-count";
+      const likeStatus = document.createElement("span");
+      likeStatus.className = "post-like-status";
+      likeStatus.setAttribute("role", "status");
+      likeStatus.setAttribute("aria-live", "polite");
+      const commentToggle = document.createElement("button");
+      commentToggle.className = "post-comments-toggle";
+      commentToggle.type = "button";
+      commentToggle.setAttribute("aria-expanded", "false");
+
+      const commentsSection = document.createElement("section");
+      commentsSection.className = "post-comments";
+      commentsSection.id = `post-comments-${post.id}`;
+      commentsSection.hidden = true;
+      const commentList = document.createElement("div");
+      commentList.className = "post-comment-list";
+      const commentStatus = document.createElement("p");
+      commentStatus.className = "post-comment-status";
+      commentStatus.setAttribute("role", "status");
+      commentStatus.setAttribute("aria-live", "polite");
+      const commentForm = document.createElement("form");
+      commentForm.className = "post-comment-form";
+      const commentLabel = document.createElement("label");
+      commentLabel.textContent = "Add a comment";
+      const commentInput = document.createElement("textarea");
+      commentInput.name = "body";
+      commentInput.rows = 2;
+      commentInput.maxLength = 2000;
+      commentInput.placeholder = "Share a helpful reply...";
+      commentInput.required = true;
+      commentLabel.append(commentInput);
+      const commentSubmitRow = document.createElement("div");
+      commentSubmitRow.className = "post-comment-submit-row";
+      const commentSubmit = document.createElement("button");
+      commentSubmit.className = "post-comment-submit";
+      commentSubmit.type = "submit";
+      commentSubmit.textContent = "Post comment";
+      commentSubmitRow.append(commentSubmit);
+      commentForm.append(commentLabel, commentSubmitRow);
+      commentsSection.append(commentList, commentStatus, commentForm);
+
+      let comments = [];
+      let commentsLoaded = false;
+      let commentsLoading = false;
+      let isPostingComment = false;
+
+      function updateCommentToggle() {
+        commentToggle.textContent = `Comments (${post.commentCount})`;
+      }
+
+      function renderComments() {
+        commentList.replaceChildren();
+        if (comments.length === 0) {
+          const emptyComments = document.createElement("p");
+          emptyComments.className = "post-comments-empty";
+          emptyComments.textContent = "No comments yet.";
+          commentList.append(emptyComments);
+          return;
+        }
+
+        comments.forEach((comment) => {
+          const item = document.createElement("article");
+          item.className = "post-comment";
+          const heading = document.createElement("div");
+          heading.className = "post-comment-heading";
+          const name = document.createElement("strong");
+          name.textContent = comment.authorName;
+          heading.append(name);
+
+          if (comment.isCreator) {
+            const creatorBadge = document.createElement("span");
+            creatorBadge.className = "post-creator-badge";
+            creatorBadge.textContent = "Creator";
+            heading.append(creatorBadge);
+          }
+
+          const createdAt = new Date(comment.createdAt);
+          if (!Number.isNaN(createdAt.getTime())) {
+            const time = document.createElement("time");
+            time.dateTime = createdAt.toISOString();
+            time.textContent = new Intl.DateTimeFormat(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short"
+            }).format(createdAt);
+            heading.append(time);
+          }
+
+          const text = document.createElement("p");
+          text.className = "post-comment-body";
+          text.textContent = comment.body;
+
+          const actions = document.createElement("div");
+          actions.className = "comment-actions";
+          const likeButton = document.createElement("button");
+          likeButton.className = "comment-like-button";
+          likeButton.type = "button";
+          const likeIcon = document.createElement("span");
+          likeIcon.className = "comment-like-icon";
+          likeIcon.setAttribute("aria-hidden", "true");
+          const likeLabel = document.createElement("span");
+          const likeCount = document.createElement("span");
+          likeCount.className = "comment-like-count";
+          const likeStatus = document.createElement("span");
+          likeStatus.className = "comment-like-status";
+          likeStatus.setAttribute("role", "status");
+          likeStatus.setAttribute("aria-live", "polite");
+
+          function updateCommentLikeButton() {
+            const liked = comment.likedByCurrentUser;
+            likeButton.setAttribute("aria-pressed", String(liked));
+            likeButton.setAttribute(
+              "aria-label",
+              liked ? "Unlike this comment" : "Like this comment"
+            );
+            likeIcon.textContent = liked ? "♥" : "♡";
+            likeLabel.textContent = liked ? "Liked" : "Like";
+            likeCount.textContent = `${comment.likeCount} ${
+              comment.likeCount === 1 ? "like" : "likes"
+            }`;
+          }
+
+          updateCommentLikeButton();
+          likeButton.append(likeIcon, likeLabel);
+          likeButton.addEventListener("click", async () => {
+            if (likeButton.disabled) return;
+            likeButton.disabled = true;
+            likeStatus.textContent = "";
+
+            try {
+              const response = await fetch(
+                `/api/network/comments/${encodeURIComponent(comment.id)}/like`,
+                { method: comment.likedByCurrentUser ? "DELETE" : "PUT" }
+              );
+              const result = await readApiResponse(response);
+              comment.likeCount = result.like.likeCount;
+              comment.likedByCurrentUser = result.like.liked;
+              updateCommentLikeButton();
+            } catch (error) {
+              likeStatus.textContent = error instanceof Error
+                ? error.message
+                : "We could not update your like.";
+            } finally {
+              likeButton.disabled = false;
+            }
+          });
+          actions.append(likeButton, likeCount, likeStatus);
+          item.append(heading, text, actions);
+          commentList.append(item);
+        });
+      }
+
+      async function loadComments() {
+        if (commentsLoading || commentsLoaded) return;
+        commentsLoading = true;
+        commentSubmit.disabled = true;
+        commentStatus.textContent = "Loading comments...";
+
+        try {
+          const response = await fetch(
+            `/api/network/posts/${encodeURIComponent(post.id)}/comments`
+          );
+          const result = await readApiResponse(response);
+          comments = result.comments;
+          post.commentCount = result.total;
+          commentsLoaded = true;
+          updateCommentToggle();
+          renderComments();
+          commentStatus.textContent = result.total > comments.length
+            ? `Showing the latest ${comments.length} comments.`
+            : "";
+        } catch (error) {
+          commentStatus.textContent = error instanceof Error
+            ? error.message
+            : "We could not load comments.";
+        } finally {
+          commentsLoading = false;
+          commentSubmit.disabled = isPostingComment;
+        }
+      }
+
+      function updateLikeButton() {
+        const liked = post.likedByCurrentUser;
+        likeButton.setAttribute("aria-pressed", String(liked));
+        likeButton.setAttribute("aria-label", liked ? "Unlike this post" : "Like this post");
+        likeIcon.textContent = liked ? "♥" : "♡";
+        likeLabel.textContent = liked ? "Liked" : "Like";
+        likeCount.textContent = `${post.likeCount} ${post.likeCount === 1 ? "like" : "likes"}`;
+      }
+
+      updateLikeButton();
+      updateCommentToggle();
+      likeButton.append(likeIcon, likeLabel);
+      likeButton.addEventListener("click", async () => {
+        if (likeButton.disabled) return;
+        likeButton.disabled = true;
+        likeStatus.textContent = "";
+
+        try {
+          const response = await fetch(
+            `/api/network/posts/${encodeURIComponent(post.id)}/like`,
+            { method: post.likedByCurrentUser ? "DELETE" : "PUT" }
+          );
+          const result = await readApiResponse(response);
+          post.likeCount = result.like.likeCount;
+          post.likedByCurrentUser = result.like.liked;
+          updateLikeButton();
+        } catch (error) {
+          likeStatus.textContent = error instanceof Error
+            ? error.message
+            : "We could not update your like.";
+        } finally {
+          likeButton.disabled = false;
+        }
+      });
+
+      commentToggle.setAttribute("aria-controls", commentsSection.id);
+      commentToggle.addEventListener("click", () => {
+        const expanded = commentToggle.getAttribute("aria-expanded") !== "true";
+        commentToggle.setAttribute("aria-expanded", String(expanded));
+        commentsSection.hidden = !expanded;
+        if (expanded) loadComments();
+      });
+
+      commentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (isPostingComment || commentsLoading) return;
+        isPostingComment = true;
+        commentSubmit.disabled = true;
+        commentStatus.textContent = "Posting your comment...";
+
+        try {
+          const response = await fetch(
+            `/api/network/posts/${encodeURIComponent(post.id)}/comments`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ body: commentInput.value })
+            }
+          );
+          const result = await readApiResponse(response);
+          comments = [...comments, result.comment].slice(-100);
+          commentsLoaded = true;
+          post.commentCount = result.commentCount;
+          updateCommentToggle();
+          renderComments();
+          commentForm.reset();
+          commentStatus.textContent = "";
+        } catch (error) {
+          commentStatus.textContent = error instanceof Error
+            ? error.message
+            : "We could not post your comment.";
+        } finally {
+          isPostingComment = false;
+          commentSubmit.disabled = false;
+        }
+      });
+
+      actions.append(likeButton, likeCount, commentToggle, likeStatus);
+      article.append(author, subject, title, body, actions, commentsSection);
       return article;
     }
 
