@@ -30,23 +30,28 @@
 
       body {
         min-width: 320px;
-        min-height: 100vh;
+        height: 100vh;
+        height: 100svh;
         margin: 0;
         display: grid;
         place-items: center;
-        padding: 32px 20px;
+        padding: 0;
         background:
           radial-gradient(ellipse at 12% 90%, rgba(219, 203, 237, 0.34), transparent 34rem),
           var(--page-background);
       }
 
       .signup {
-        width: min(100%, 480px);
+        width: min(100%, 430px);
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
         padding: clamp(32px, 7vw, 56px);
         border: 1px solid var(--border);
-        border-radius: 24px;
+        border-radius: 0;
         background: var(--surface);
-        box-shadow: 0 24px 70px rgba(47, 57, 78, 0.08);
+        box-shadow: none;
+        overscroll-behavior: contain;
       }
 
       .brand {
@@ -291,6 +296,23 @@
         font-weight: 650;
       }
 
+      .signup.is-dragging {
+        cursor: grabbing;
+        user-select: none;
+      }
+
+      @media (min-width: 600px) {
+        body {
+          padding: 24px 0;
+        }
+
+        .signup {
+          height: min(874px, calc(100svh - 48px));
+          border-radius: 24px;
+          box-shadow: 0 24px 70px rgba(47, 57, 78, 0.08);
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -302,7 +324,7 @@
     </style>
   </head>
   <body>
-    <main class="signup">
+    <main class="signup" data-drag-scroll>
       <div class="brand" aria-label="Sherpa">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
@@ -509,6 +531,7 @@
       <p class="signin-link">Already have an account? <a href="Signin.html">Sign in</a></p>
     </main>
 
+    <script src="scroll-drag.js" defer></script>
     <script src="signup.js" defer></script>
   </body>
 </html>

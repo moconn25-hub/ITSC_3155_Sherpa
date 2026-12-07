@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="135.4" height="110" viewBox="0 0 135.4 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Job Readiness Graphic">
+<ellipse id="Soft grounding shadow" cx="68" cy="99.5" rx="55" ry="3.5" fill="#7545AE" fill-opacity="0.12"/>
+<rect id="Structured briefcase handle" x="50.5" y="14.5" width="34" height="22" rx="4.5" stroke-width="7" stroke="#7545AE"/>
+<rect id="Handle highlight" x="55" y="12" width="25" height="3" rx="1.5" fill="#A77AD5"/>
+<rect id="Briefcase body" x="10" y="33" width="116" height="65" rx="8" fill="#8D58C7"/>
+<path id="Shaded right panel" d="M106 33H118C122.418 33 126 36.5817 126 41V90C126 94.4183 122.418 98 118 98H106V33Z" fill="#7545AE"/>
+<rect id="Lower edge" x="17" y="93" width="102" height="5" rx="2" fill="#7545AE"/>
+<rect id="Left leather strap" x="29" y="45" width="8" height="49" rx="2" fill="#9968CE"/>
+<rect id="Right leather strap" x="96" y="45" width="8" height="49" rx="2" fill="#9968CE"/>
+<rect id="Front flap" x="10" y="30" width="116" height="36" rx="8" fill="#A174D2"/>
+<rect id="Flap lower seam" x="17" y="63" width="102" height="3" rx="1.5" fill="#7545AE"/>
+<rect id="Flap top highlight" x="19" y="31" width="97" height="2" rx="1" fill="#B48BDF"/>
+<rect id="Clasp backing" x="57" y="56" width="21" height="22" rx="4" fill="#7545AE"/>
+<rect id="Warm brass clasp" x="61" y="58" width="13" height="17" rx="3" fill="#F1BA76"/>
+<rect id="Clasp highlight" x="63" y="60" width="9" height="3" rx="1" fill="#F8D8A7"/>
+<rect id="Clasp keyhole" x="66.5" y="66" width="2" height="5" rx="1" fill="#7545AE"/>
+</g>
+</svg>

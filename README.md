@@ -21,6 +21,7 @@ create test questions.
 In Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution blocks `npm` or `npx` (for example, `npm.cmd start`).
 
 **Descriptions of the implemented features:**
+- Role-specific home dashboards: students, teachers, and employers each land on a home screen with role-appropriate navigation and quick actions. Student roadmap progress is calculated from saved mastered courses. Contribution metrics for teachers and employers are not available yet; related pages are clearly marked as coming soon.
 - Sign in page\
 
 **Sign-up page**\
@@ -30,7 +31,9 @@ The sign-up page creates persistent accounts through the local server. Students 
 Sign in with the email, password, and role used during sign-up. The server verifies the stored password hash and keeps the sign-in session in SQLite; student sign-in loads the existing roadmap and progress rather than generating a replacement. Sessions expire after seven days. The local demo binds only to `127.0.0.1`; production deployment requires HTTPS for secure session cookies.
 
 **Roadmap experience**\
-Students can navigate between Home, Roadmap, Network, and Profile. The roadmap ascends from Base Camp to a Career Summit through numbered, alternating checkpoints; each checkpoint links to course details and a skill-aligned mastery test. The course progress bar shows the student's best quiz score, and only a perfect score marks the course mastered. Roadmap progress is based on saved mastered courses. Long routes scroll independently of the student navigation and can be explored by holding and dragging the trail. Seeded courses and their roadmap paths are illustrative samples, not official degree requirements.
+Students can navigate between Home, Roadmap, Skills, Network, and Profile; Home also links to Job Readiness. The roadmap ascends from Base Camp to a Career Summit through numbered, alternating checkpoints; each checkpoint links to course details and a skill-aligned mastery test. The course progress bar shows the student's best quiz score, and only a perfect score marks the course mastered. Roadmap progress is based on saved mastered courses. Long routes scroll independently of the student navigation and can be explored by holding and dragging the trail. Seeded courses and their roadmap paths are illustrative samples, not official degree requirements.
+
+Application pages share a responsive shell capped at 430 by 874 pixels on desktop and fill the viewport on mobile. Longer content areas support mouse click-and-drag scrolling; touch scrolling remains native.
 
 **Roadmap data foundation**\
 The Prisma schema contains course/skill relationships, prerequisite links, student skill assessments, a persisted roadmap per student, and skill-tagged quiz questions and attempts. The seed command adds illustrative sample courses aligned with the majors and career fields offered on the sign-up page, plus a small sample question bank for their skills. These sample courses are not official catalog entries or degree requirements.

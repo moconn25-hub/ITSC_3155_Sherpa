@@ -8,8 +8,8 @@
 
 main.quiz-page {
   display: block;
-  width: min(100%, 390px);
-  height: min(844px, 100svh);
+  width: min(100%, 430px);
+  height: min(874px, 100svh);
   min-height: 0;
   margin: 0 auto;
   overflow: hidden;
@@ -571,7 +571,7 @@ main.quiz-page {
   display: none !important;
 }
 
-@media (max-width: 389px) {
+@media (max-width: 599px) {
   main.quiz-page {
     border-radius: 0;
   }
@@ -579,7 +579,8 @@ main.quiz-page {
 
 @media (min-width: 600px) {
   main.quiz-page {
-    height: min(844px, calc(100svh - 48px));
+    height: min(874px, calc(100svh - 48px));
+    border-radius: 28px;
   }
 }
 

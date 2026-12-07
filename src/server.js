@@ -40,6 +40,7 @@ const publicFiles = {
   "/quiz-assets/chevron-right.svg": ["quiz-assets/chevron-right.svg", "image/svg+xml; charset=utf-8"],
   "/signin.css": ["signin.css", "text/css; charset=utf-8"],
   "/signin.js": ["signin.js", "text/javascript; charset=utf-8"],
+  "/scroll-drag.js": ["scroll-drag.js", "text/javascript; charset=utf-8"],
   "/signup.js": ["signup.js", "text/javascript; charset=utf-8"]
 };
 
@@ -329,6 +330,32 @@ async function handleRequest(request, response) {
 
   if (request.method !== "GET") {
     sendJson(response, 405, { error: "Method not allowed." });
+    return;
+  }
+
+  const dashboardAssetMatch = pathname.match(
+    /^\/dashboard-assets\/(student|teacher|employer)\/([a-z0-9]+\.svg)$/
+  );
+  if (dashboardAssetMatch) {
+    let contents;
+    try {
+      contents = await readFile(
+        path.join(root, "dashboard-assets", dashboardAssetMatch[1], dashboardAssetMatch[2])
+      );
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        sendJson(response, 404, { error: "Asset not found." });
+        return;
+      }
+      throw error;
+    }
+
+    response.writeHead(200, {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-cache"
+    });
+    response.end(contents);
     return;
   }
 
