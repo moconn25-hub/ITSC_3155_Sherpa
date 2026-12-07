@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="42" height="6" viewBox="0 0 42 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Trail markers" clip-path="url(#clip0_0_24)">
+<circle id="Trail marker" cx="3" cy="3" r="3" fill="#6840C9"/>
+<rect id="Trail marker_2" x="11" width="20" height="6" rx="3" fill="#E8DFFF"/>
+<circle id="Trail marker_3" cx="39" cy="3" r="3" fill="#E8DFFF"/>
+</g>
+<defs>
+<clipPath id="clip0_0_24">
+<rect width="42" height="6" fill="white"/>
+</clipPath>
+</defs>
+</svg>

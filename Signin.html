@@ -1,13 +1,23 @@
 <!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="signin.css">
-  <script src="signin.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | Sherpa</title>
-</head>
+  <head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="signin.css">
+    <link rel="stylesheet" href="network.css">
+    <script src="scroll-drag.js" defer></script>
+    <script src="signin.js" defer></script>
+    <script src="network.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | Sherpa</title>
+  </head>
+  <body>
+    <main>
+      <section id="login-view" aria-labelledby="welcome-heading" data-drag-scroll>
+        <header>
+          <p>Sherpa</p>
+          <h1 id="welcome-heading">Welcome back!</h1>
+          <p>A tool that guides you through the way.<br>Sign in to begin your climb.</p>
+        </header>
 
 <body>
   <main>
@@ -44,25 +54,462 @@
 
         <button type="submit">Sign in</button>
       </form>
+      
+        <footer>
+          <p>New to Sherpa? <a id="signup-button" href="index.html">Sign up</a></p>
+          <p>Your space. Sign in with the account you created.</p>
+        </footer>
+      </section>
 
-      <footer>
-        <p>New to Sherpa? <a id="signup-button" href="index.html">Sign up</a></p>
-        <p>Your space. Safe and secure.</p>
-      </footer>
-    </section>
+      <section id="student-view" class="dashboard dashboard-student" aria-labelledby="student-heading" hidden>
+        <header class="dashboard-header">
+          <div class="dashboard-topbar">
+            <p class="dashboard-brand">Sherpa</p>
+            <button class="profile-entry" type="button" data-open-profile>
+              <img src="dashboard-assets/student/d6147.svg" alt="" aria-hidden="true">
+              Profile
+            </button>
+          </div>
+          <div>
+            <h1 id="student-heading">Good Morning, <span data-user-name></span></h1>
+            <p id="student-program"></p>
+          </div>
+        </header>
+        <section class="student-panel dashboard-content" data-student-panel="home" aria-label="Student home" data-drag-scroll>
+          <section class="progress-card" aria-label="Roadmap progress">
+            <div class="progress-card-heading">
+              <h2>Your Progress</h2>
+              <strong id="home-progress">0%</strong>
+            </div>
+            <progress id="home-progress-bar" max="100" value="0" aria-label="Roadmap completion"></progress>
+            <p id="home-count">0 courses completed</p>
+          </section>
+          <div class="quick-actions" aria-label="Quick actions">
+            <button class="quick-action" type="button" data-student-page="roadmap">
+              <img src="dashboard-assets/student/8c3be.svg" alt="" aria-hidden="true">
+              <span>Courses</span>
+            </button>
+            <button class="quick-action" type="button" data-student-page="skills">
+              <img src="dashboard-assets/student/3df6b.svg" alt="" aria-hidden="true">
+              <span>Skills</span>
+            </button>
+            <button class="quick-action" type="button" data-student-page="skills">
+              <img src="dashboard-assets/student/c8d41.svg" alt="" aria-hidden="true">
+              <span>Self-Assessment</span>
+            </button>
+            <button class="quick-action" type="button" data-student-page="network">
+              <img src="dashboard-assets/student/f37d5.svg" alt="" aria-hidden="true">
+              <span>Network Chat</span>
+            </button>
+          </div>
+          <div class="student-feature-grid">
+            <button class="student-feature" type="button" data-student-page="roadmap">
+              <span>Roadmap</span>
+              <img src="dashboard-assets/student/743fa.svg" alt="" aria-hidden="true">
+            </button>
+            <button class="student-feature" type="button" data-student-page="job-readiness">
+              <span>Job Readiness</span>
+              <img src="dashboard-assets/student/f29c2.svg" alt="" aria-hidden="true">
+            </button>
+          </div>
+        </section>
+        <section class="student-panel roadmap-panel" data-student-panel="roadmap" aria-label="Student roadmap" data-drag-scroll hidden>
+          <div class="roadmap-summary">
+            <strong id="roadmap-progress">0% complete</strong>
+            <span id="roadmap-count">0 courses</span>
+          </div>
+          <progress id="roadmap-progress-bar" max="100" value="0" aria-label="Roadmap completion"></progress>
+          <p id="roadmap-note" class="roadmap-note"></p>
+          <div class="roadmap-map">
+            <p class="roadmap-endpoint roadmap-basecamp">Base Camp <span>Start here</span></p>
+            <div
+              id="roadmap-map-scroll"
+              class="roadmap-map-scroll"
+              data-drag-scroll
+              role="region"
+              aria-label="Course checkpoints, ascending from Base Camp to the Career Summit. Hold and drag to explore."
+              tabindex="0"
+            >
+              <span class="roadmap-map-hint" aria-hidden="true">Hold and drag to explore</span>
+              <div class="roadmap-map-canvas">
+                <svg id="roadmap-trail" class="roadmap-trail" aria-hidden="true">
+                  <polyline id="roadmap-trail-line"></polyline>
+                </svg>
+                <ol id="roadmap-courses" class="roadmap-courses"></ol>
+              </div>
+            </div>
+            <p class="roadmap-endpoint roadmap-summit">Career Summit <span>Goal</span></p>
+          </div>
+        </section>
+        <section class="student-panel destination-panel" data-student-panel="skills" aria-labelledby="student-skills-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Your learning profile</p>
+          <h2 id="student-skills-heading">Skills</h2>
+          <p>Your skill dashboard is coming soon. The assessment from sign-up helped personalize your saved roadmap.</p>
+        </section>
+        <section class="student-panel destination-panel" data-student-panel="network" aria-labelledby="student-network-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Community</p>
+          <h2 id="student-network-heading">Network</h2>
+          <p>Find people in the Sherpa community and start a conversation.</p>
+          <div class="network-chat-mount"></div>
+        </section>
+        <section class="student-panel destination-panel" data-student-panel="job-readiness" aria-labelledby="job-readiness-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Career development</p>
+          <h2 id="job-readiness-heading">Job Readiness</h2>
+          <p>Your job-readiness checklist and career resources will appear here.</p>
+        </section>
+        <section class="student-panel destination-panel" data-student-panel="profile" aria-labelledby="student-profile-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Your account</p>
+          <h2 id="student-profile-heading">Profile</h2>
+          <div class="profile-picture-control" data-profile-picture-control="student">
+            <input class="profile-picture-input" id="student-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload professional headshot" data-profile-picture-input>
+            <label class="profile-picture-picker" for="student-profile-picture">
+              <span class="profile-picture-bubble">
+                <img class="profile-picture-preview" alt="" hidden>
+                <span class="profile-picture-placeholder" aria-hidden="true">+</span>
+              </span>
+              <span class="profile-picture-help">Upload professional headshot</span>
+            </label>
+            <p class="profile-picture-status" role="status" aria-live="polite"></p>
+          </div>
+          <p id="profile-name"></p>
+          <p id="profile-email"></p>
+          <p id="profile-major"></p>
+          <p id="profile-career"></p>
+          <form class="account-profile-form" data-profile-form="student">
+            <label for="profile-year-classification">Year classification</label>
+            <select id="profile-year-classification" name="yearClassification" required>
+              <option value="" disabled>Select your year</option>
+              <option value="Freshman">Freshman</option>
+              <option value="Sophomore">Sophomore</option>
+              <option value="Junior">Junior</option>
+              <option value="Senior">Senior</option>
+              <option value="Graduate">Graduate</option>
+            </select>
+            <button type="submit">Save profile</button>
+            <p class="profile-save-status" role="status" aria-live="polite"></p>
+          </form>
+          <button class="signout-button" type="button" data-signout>Sign out</button>
+        </section>
+        <nav class="student-nav" aria-label="Student navigation">
+          <button type="button" data-student-page="home" aria-current="page">
+            <img src="dashboard-assets/student/a5283.svg" alt="" aria-hidden="true"><span>Home</span>
+          </button>
+          <button type="button" data-student-page="roadmap">
+            <img src="dashboard-assets/student/7925c.svg" alt="" aria-hidden="true"><span>Roadmap</span>
+          </button>
+          <button type="button" data-student-page="skills">
+            <img src="dashboard-assets/student/3df6b.svg" alt="" aria-hidden="true"><span>Skills</span>
+          </button>
+          <button type="button" data-student-page="network">
+            <img src="dashboard-assets/student/46603.svg" alt="" aria-hidden="true"><span>Network</span>
+          </button>
+          <button type="button" data-student-page="profile">
+            <img src="dashboard-assets/student/d6147.svg" alt="" aria-hidden="true"><span>Profile</span>
+          </button>
+        </nav>
+      </section>
+      <p id="dashboard-error" role="alert" hidden></p>
 
-    <section id="student-view" aria-labelledby="student-heading" hidden>
-      <h1 id="student-heading">Student</h1>
-    </section>
+      <section id="instructor-view" class="dashboard dashboard-teacher" aria-labelledby="instructor-heading" hidden>
+        <header class="dashboard-header">
+          <div class="dashboard-topbar">
+            <p class="dashboard-brand"><span class="brand-mark" aria-hidden="true">S</span>Sherpa</p>
+            <button class="profile-entry" type="button" data-open-profile>
+              <img src="dashboard-assets/teacher/00b43.svg" alt="" aria-hidden="true">Profile
+            </button>
+          </div>
+          <div>
+            <h1 id="instructor-heading">Good Morning, <span data-user-name></span></h1>
+            <p>Here's your learning overview for today.</p>
+          </div>
+        </header>
+        <section class="role-panel role-home" data-role-panel="home" aria-label="Teacher home" data-drag-scroll>
+          <div class="teacher-feature-row">
+            <button class="teacher-course-card" type="button" data-role-page="courses">
+              <span class="card-symbols">
+                <img src="dashboard-assets/teacher/fb044.svg" alt="" aria-hidden="true">
+                <img src="dashboard-assets/teacher/6da34.svg" alt="" aria-hidden="true">
+              </span>
+              <strong>Course Reviews</strong>
+            </button>
+            <button class="teacher-profile-card" type="button" data-open-profile>
+              <img src="dashboard-assets/teacher/547a1.svg" alt="" aria-hidden="true">
+              <strong>Profile</strong>
+            </button>
+          </div>
+          <section class="contribution-card" aria-label="Teacher contribution">
+            <div>
+              <h2>Your Contribution</h2>
+              <p>Review courses and support students to build your impact.</p>
+            </div>
+            <span class="contribution-value" aria-label="Contribution metrics not yet available">—</span>
+            <p class="contribution-note">Activity tracking is coming soon.</p>
+          </section>
+          <div class="teacher-feature-grid">
+            <button class="teacher-roadmap-card" type="button" data-role-page="courses">
+              <span>Courses <img src="dashboard-assets/teacher/9aeb2.svg" alt="" aria-hidden="true"></span>
+              <img class="flag-art" src="dashboard-assets/teacher/60fa8.svg" alt="" aria-hidden="true">
+              <img class="trail-art" src="dashboard-assets/teacher/f1dd4.svg" alt="" aria-hidden="true">
+            </button>
+            <div class="teacher-feature-stack">
+              <button type="button" data-role-page="network">
+                <span><img src="dashboard-assets/teacher/c3db1.svg" alt="" aria-hidden="true">Network Chat</span>
+                <img src="dashboard-assets/teacher/61824.svg" alt="" aria-hidden="true">
+              </button>
+              <button type="button" data-role-page="students">
+                <span><img src="dashboard-assets/teacher/719e7.svg" alt="" aria-hidden="true">Students</span>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="courses" aria-labelledby="teacher-courses-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Teaching tools</p>
+          <h2 id="teacher-courses-heading">Course Reviews</h2>
+          <p>Course review tools are coming soon. You can still explore the course catalog from this space.</p>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="network" aria-labelledby="teacher-network-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Community</p>
+          <h2 id="teacher-network-heading">Network</h2>
+          <p>Find people in the Sherpa community and start a conversation.</p>
+          <div class="network-chat-mount"></div>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="students" aria-labelledby="teacher-students-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Learner community</p>
+          <h2 id="teacher-students-heading">Students</h2>
+          <p>Student profiles and progress views are coming soon.</p>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="profile" aria-labelledby="teacher-profile-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Your account</p>
+          <h2 id="teacher-profile-heading">Profile</h2>
+          <div class="profile-picture-control" data-profile-picture-control="teacher">
+            <input class="profile-picture-input" id="teacher-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload professional headshot" data-profile-picture-input>
+            <label class="profile-picture-picker" for="teacher-profile-picture">
+              <span class="profile-picture-bubble">
+                <img class="profile-picture-preview" alt="" hidden>
+                <span class="profile-picture-placeholder" aria-hidden="true">+</span>
+              </span>
+              <span class="profile-picture-help">Upload professional headshot</span>
+            </label>
+            <p class="profile-picture-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="role-profile-name"></p>
+          <p class="role-profile-email"></p>
+          <p>Teacher</p>
+          <form class="account-profile-form" data-profile-form="teacher">
+            <label for="profile-school">School</label>
+            <input id="profile-school" name="school" type="text" maxlength="120" required>
+            <label for="profile-teacher-concentration">Concentration</label>
+            <select id="profile-teacher-concentration" name="concentration" required>
+              <option value="" disabled>Select your concentration</option>
+              <option value="Artificial Intelligence, B.S.">Artificial Intelligence, B.S.</option>
+              <option value="Computer Science, B.A.">Computer Science, B.A.</option>
+              <option value="Computer Science, B.S.">Computer Science, B.S.</option>
+              <option value="Data Science, B.S.">Data Science, B.S.</option>
+              <option value="Sports Analytics, B.S.">Sports Analytics, B.S.</option>
+            </select>
+            <button type="submit">Save profile</button>
+            <p class="profile-save-status" role="status" aria-live="polite"></p>
+          </form>
+          <button class="signout-button" type="button" data-signout>Sign out</button>
+        </section>
+        <nav class="role-nav" aria-label="Teacher navigation">
+          <button type="button" data-role-page="home" aria-current="page"><img src="dashboard-assets/teacher/43cbc.svg" alt="" aria-hidden="true"><span>Home</span></button>
+          <button type="button" data-role-page="courses"><img src="dashboard-assets/teacher/da76d.svg" alt="" aria-hidden="true"><span>Courses</span></button>
+          <button type="button" data-role-page="network"><img src="dashboard-assets/teacher/bb09f.svg" alt="" aria-hidden="true"><span>Network</span></button>
+          <button type="button" data-role-page="profile"><img src="dashboard-assets/teacher/96343.svg" alt="" aria-hidden="true"><span>Profile</span></button>
+        </nav>
+      </section>
 
-    <section id="instructor-view" aria-labelledby="instructor-heading" hidden>
-      <h1 id="instructor-heading">Instructor</h1>
-    </section>
+      <section id="employer-view" class="dashboard dashboard-employer" aria-labelledby="employer-heading" hidden>
+        <header class="dashboard-header">
+          <div class="dashboard-topbar">
+            <p class="dashboard-brand">Sherpa</p>
+            <button class="profile-entry" type="button" data-open-profile>
+              Profile<img src="dashboard-assets/employer/ce6e3.svg" alt="" aria-hidden="true">
+            </button>
+          </div>
+          <div>
+            <h1 id="employer-heading">Good Morning, <span data-user-name></span></h1>
+            <p>Here's your learning overview for today.</p>
+          </div>
+        </header>
+        <section class="role-panel role-home" data-role-panel="home" aria-label="Employer home" data-drag-scroll>
+          <section class="contribution-card" aria-label="Employer contribution">
+            <div>
+              <h2>Your Contribution</h2>
+              <p>Review courses and connect with emerging talent.</p>
+            </div>
+            <span class="contribution-value" aria-label="Contribution metrics not yet available">—</span>
+            <p class="contribution-note">Activity tracking is coming soon.</p>
+          </section>
+          <div class="employer-shortcuts">
+            <button type="button" data-role-page="network">
+              <img src="dashboard-assets/employer/803d8.svg" alt="" aria-hidden="true">
+              <strong>Network Chat</strong>
+              <img src="dashboard-assets/employer/02cc3.svg" alt="" aria-hidden="true">
+            </button>
+            <button type="button" data-role-page="courses">
+              <img src="dashboard-assets/employer/6315b.svg" alt="" aria-hidden="true">
+              <strong>Course Reviews</strong>
+              <img src="dashboard-assets/employer/a62c7.svg" alt="" aria-hidden="true">
+            </button>
+            <div class="employer-utility-row">
+              <button type="button" data-open-profile><img src="dashboard-assets/employer/6eff1.svg" alt="" aria-hidden="true">Profile</button>
+              <button type="button" data-role-page="students"><img src="dashboard-assets/employer/f1824.svg" alt="" aria-hidden="true">Students</button>
+            </div>
+          </div>
+          <button class="employer-courses-card" type="button" data-role-page="courses">
+            <span>Courses<img src="dashboard-assets/employer/a62c7.svg" alt="" aria-hidden="true"></span>
+            <img class="flag-art" src="dashboard-assets/employer/60fa8.svg" alt="" aria-hidden="true">
+          </button>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="courses" aria-labelledby="employer-courses-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Talent insights</p>
+          <h2 id="employer-courses-heading">Course Reviews</h2>
+          <p>Course review tools are coming soon. They will help you explore skills taught across the curriculum.</p>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="network" aria-labelledby="employer-network-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Community</p>
+          <h2 id="employer-network-heading">Network</h2>
+          <p>Find people in the Sherpa community and start a conversation.</p>
+          <div class="network-chat-mount"></div>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="students" aria-labelledby="employer-students-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Talent community</p>
+          <h2 id="employer-students-heading">Students</h2>
+          <p>Student profiles and discovery tools are coming soon.</p>
+        </section>
+        <section class="role-panel destination-panel" data-role-panel="profile" aria-labelledby="employer-profile-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Your account</p>
+          <h2 id="employer-profile-heading">Profile</h2>
+          <div class="profile-picture-control" data-profile-picture-control="employer">
+            <input class="profile-picture-input" id="employer-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload professional headshot" data-profile-picture-input>
+            <label class="profile-picture-picker" for="employer-profile-picture">
+              <span class="profile-picture-bubble">
+                <img class="profile-picture-preview" alt="" hidden>
+                <span class="profile-picture-placeholder" aria-hidden="true">+</span>
+              </span>
+              <span class="profile-picture-help">Upload professional headshot</span>
+            </label>
+            <p class="profile-picture-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="role-profile-name"></p>
+          <p class="role-profile-email"></p>
+          <p>Employer</p>
+          <form class="account-profile-form" data-profile-form="employer">
+            <label for="profile-organization">Organization</label>
+            <input id="profile-organization" name="organization" type="text" maxlength="120" required>
+            <label for="profile-job-title">Role</label>
+            <input id="profile-job-title" name="jobTitle" type="text" maxlength="120" required>
+            <button type="submit">Save profile</button>
+            <p class="profile-save-status" role="status" aria-live="polite"></p>
+          </form>
+          <button class="signout-button" type="button" data-signout>Sign out</button>
+        </section>
+        <nav class="role-nav" aria-label="Employer navigation">
+          <button type="button" data-role-page="home" aria-current="page"><img src="dashboard-assets/employer/41dfc.svg" alt="" aria-hidden="true"><span>Home</span></button>
+          <button type="button" data-role-page="courses"><img src="dashboard-assets/employer/35803.svg" alt="" aria-hidden="true"><span>Courses</span></button>
+          <button type="button" data-role-page="network"><img src="dashboard-assets/employer/1da9c.svg" alt="" aria-hidden="true"><span>Network</span></button>
+          <button type="button" data-role-page="profile"><img src="dashboard-assets/employer/0c1ed.svg" alt="" aria-hidden="true"><span>Profile</span></button>
+        </nav>
+      </section>
 
-    <section id="employer-view" aria-labelledby="employer-heading" hidden>
-      <h1 id="employer-heading">Employer</h1>
-    </section>
-  </main>
-</body>
-
+      <template id="network-chat-template">
+        <div class="network-content">
+          <div class="network-tabs" role="group" aria-label="Network content">
+            <button type="button" class="network-tab" data-network-tab="messages" aria-pressed="true">Messages</button>
+            <button type="button" class="network-tab" data-network-tab="posts" aria-pressed="false">Community posts</button>
+          </div>
+          <div class="network-messages" data-network-view="messages">
+          <div class="network-chat">
+          <aside class="chat-sidebar" aria-label="People directory">
+            <div class="chat-directory-heading">
+              <h3>People</h3>
+              <span class="sample-directory-tag">Sample directory</span>
+            </div>
+            <label class="contact-search-label">
+              Search by name, role, or major
+              <input class="contact-search" type="search" placeholder="Search people" autocomplete="off">
+            </label>
+            <p class="directory-note">Sample contacts only. Messages and attachments are not saved or delivered.</p>
+            <p class="contact-empty" hidden>No people match your search.</p>
+            <div class="contact-list" aria-label="People to chat with"></div>
+          </aside>
+          <section class="chat-panel" aria-label="Conversation">
+            <div class="conversation-empty">
+              <span class="conversation-icon" aria-hidden="true">✦</span>
+              <h3>Choose someone to chat with</h3>
+              <p>Select a person from the directory to open a conversation.</p>
+            </div>
+            <div class="conversation-active" hidden>
+              <header class="conversation-header">
+                <button class="back-to-people" type="button">People</button>
+                <div>
+                  <h3 class="conversation-name"></h3>
+                  <p class="conversation-detail"></p>
+                </div>
+              </header>
+              <div class="chat-thread" role="log" aria-label="Conversation messages" aria-live="polite"></div>
+              <p class="chat-status" role="status" aria-live="polite"></p>
+              <form class="message-form">
+                <label class="message-label">
+                  Write a message
+                  <textarea rows="2" placeholder="Write a message..." autocomplete="off"></textarea>
+                </label>
+                <div class="pending-attachments" aria-live="polite"></div>
+                <div class="message-toolbar">
+                  <div class="attachment-actions">
+                    <label class="attachment-button">
+                      <input class="attachment-input" type="file" multiple aria-label="Choose files to attach">
+                      <span aria-hidden="true">＋</span> Files
+                    </label>
+                    <label class="attachment-button">
+                      <input class="attachment-input" type="file" accept="image/*,video/*" multiple aria-label="Choose pictures or videos to attach">
+                      <span aria-hidden="true">▧</span> Photos/videos
+                    </label>
+                  </div>
+                  <button class="send-button" type="submit">Send</button>
+                </div>
+              </form>
+            </div>
+          </section>
+          </div>
+          </div>
+          <section class="network-posts" data-network-view="posts" aria-label="Community posts" hidden>
+            <form class="post-composer">
+              <div>
+                <p class="post-eyebrow">Share with the community</p>
+                <h3>Create a post</h3>
+                <p class="post-description">Choose a subject, add a clear title, and use the body to share details or ask a question.</p>
+              </div>
+              <label>
+                Subject
+                <input class="post-subject" name="subject" type="text" maxlength="80" placeholder="e.g. Career advice" required>
+              </label>
+              <label>
+                Title
+                <input class="post-title" name="title" type="text" maxlength="140" placeholder="What would you like to discuss?" required>
+              </label>
+              <label>
+                Body
+                <textarea class="post-body" name="body" rows="4" maxlength="5000" placeholder="Add context, details, or a question for the community..." required></textarea>
+              </label>
+              <div class="post-submit-row">
+                <p class="post-form-status" role="status" aria-live="polite"></p>
+                <button class="publish-post" type="submit">Publish post</button>
+              </div>
+            </form>
+            <div class="post-feed">
+              <div class="post-feed-heading">
+                <h3>Community posts</h3>
+                <p>Posts from Sherpa members</p>
+              </div>
+              <div class="post-list" aria-live="polite"></div>
+              <p class="post-feed-status" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+      </template>
+    </main>
+  </body>
 </html>

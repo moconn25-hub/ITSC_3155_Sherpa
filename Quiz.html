@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f9fc">
+    <link rel="stylesheet" href="signin.css">
+    <link rel="stylesheet" href="quiz.css">
+    <script src="scroll-drag.js" defer></script>
+    <script src="quiz.js" defer></script>
+    <title>Mastery test | Sherpa</title>
+  </head>
+  <body class="quiz-body">
+    <main class="quiz-page">
+      <section id="quiz-view" class="quiz-view" aria-labelledby="quiz-page-heading" hidden>
+        <div class="quiz-device-status" aria-label="Device status">
+          <span>9:41</span>
+          <div class="quiz-device-indicators" aria-hidden="true">
+            <img src="quiz-assets/ios-signal.svg" alt="">
+            <img src="quiz-assets/ios-wifi.svg" alt="">
+            <img src="quiz-assets/ios-battery.svg" alt="">
+          </div>
+        </div>
+        <header class="quiz-header">
+          <a id="quiz-back-link" class="quiz-close" href="Signin.html" aria-label="Close test">
+            <img src="quiz-assets/close.svg" alt="">
+          </a>
+          <h1 id="quiz-page-heading">Course Test</h1>
+          <span class="quiz-header-balance" aria-hidden="true"></span>
+        </header>
+        <section class="quiz-course-card" aria-label="Course being tested">
+          <img class="quiz-course-icon" src="quiz-assets/course.svg" alt="">
+          <div class="quiz-course-details">
+            <p id="quiz-course-code"></p>
+            <p id="quiz-course-subtitle"></p>
+          </div>
+        </section>
+        <form id="quiz-form" class="quiz-form">
+          <div id="quiz-game" class="quiz-game" data-drag-scroll>
+            <section class="quiz-progress" aria-label="Quiz progress">
+              <div class="quiz-progress-summary">
+                <p id="quiz-question-position"></p>
+                <p id="quiz-answered-count"></p>
+              </div>
+              <progress id="quiz-progress-bar" max="1" value="0" aria-label="Questions answered"></progress>
+              <nav id="quiz-question-nav" class="quiz-question-nav" data-drag-scroll="x" aria-label="Question navigation"></nav>
+            </section>
+            <section class="quiz-question-card" aria-label="Current question">
+              <fieldset class="quiz-question-fieldset">
+                <legend id="quiz-prompt" class="quiz-prompt"></legend>
+                <p class="quiz-instruction">Select one answer.</p>
+                <div id="quiz-options" class="quiz-options"></div>
+              </fieldset>
+            </section>
+            <div class="quiz-controls">
+              <button id="previous-question" class="quiz-control quiz-previous" type="button">
+                <img src="quiz-assets/chevron-left.svg" alt="">
+                <span>Previous</span>
+              </button>
+              <button id="next-question" class="quiz-control quiz-next" type="button">
+                <span>Next</span>
+                <img src="quiz-assets/chevron-right.svg" alt="">
+              </button>
+            </div>
+            <p id="quiz-status" role="status" aria-live="polite"></p>
+          </div>
+          <footer class="quiz-submit-area">
+            <button id="submit-quiz" type="submit">Finish</button>
+            <p>Finish submits your answers for this test.</p>
+            <div class="quiz-home-indicator" aria-hidden="true"></div>
+          </footer>
+        </form>
+        <section id="quiz-results" class="quiz-results" aria-labelledby="quiz-results-heading" data-drag-scroll hidden>
+          <h2 id="quiz-results-heading"></h2>
+          <p id="quiz-score"></p>
+          <ol id="quiz-review" class="quiz-review"></ol>
+          <a id="quiz-course-link" href="Signin.html">Back to course</a>
+        </section>
+      </section>
+      <section id="quiz-error-view" class="quiz-error-view" aria-labelledby="quiz-error-heading" hidden>
+        <p class="dashboard-eyebrow">Sherpa roadmap</p>
+        <h1 id="quiz-error-heading">Test unavailable</h1>
+        <p id="quiz-error" role="alert"></p>
+        <a class="back-link" href="Signin.html">Back to roadmap</a>
+      </section>
+    </main>
+  </body>
+</html>
