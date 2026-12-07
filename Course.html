@@ -6,12 +6,13 @@
     <meta name="theme-color" content="#f7f9fc">
     <link rel="stylesheet" href="signin.css">
     <link rel="stylesheet" href="course-detail.css">
+    <script src="scroll-drag.js" defer></script>
     <script src="course.js" defer></script>
     <title>Course details | Sherpa</title>
   </head>
   <body>
     <main class="course-page">
-      <section id="course-view" class="course-view" aria-labelledby="course-heading" hidden>
+      <section id="course-view" class="course-view" aria-labelledby="course-heading" data-drag-scroll hidden>
         <a class="back-link" href="Signin.html">Back to roadmap</a>
         <p class="dashboard-eyebrow">Roadmap course</p>
         <section class="course-progress-card" aria-label="Course quiz progress">
@@ -50,7 +51,7 @@
           </div>
         </section>
       </section>
-      <section id="course-error-view" aria-labelledby="course-error-heading" hidden>
+      <section id="course-error-view" aria-labelledby="course-error-heading" data-drag-scroll hidden>
         <p class="dashboard-eyebrow">Sherpa roadmap</p>
         <h1 id="course-error-heading">Course unavailable</h1>
         <p id="course-error" role="alert"></p>

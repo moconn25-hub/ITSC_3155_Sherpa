@@ -12,14 +12,29 @@ function showStudentPage(page) {
   for (const panel of document.querySelectorAll("[data-student-panel]")) {
     panel.hidden = panel.dataset.studentPanel !== page;
   }
-  for (const button of document.querySelectorAll("[data-student-page]")) {
+  for (const button of document.querySelectorAll(".student-nav [data-student-page]")) {
     if (button.dataset.studentPage === page) {
       button.setAttribute("aria-current", "page");
     } else {
       button.removeAttribute("aria-current");
     }
   }
-  document.querySelector("#student-view").scrollTop = 0;
+  document.querySelector(`[data-student-panel="${page}"]`).scrollTop = 0;
+}
+
+function showRolePage(role, page) {
+  const view = roleViews[role];
+  for (const panel of view.querySelectorAll("[data-role-panel]")) {
+    panel.hidden = panel.dataset.rolePanel !== page;
+  }
+  for (const button of view.querySelectorAll("[data-role-page]")) {
+    if (button.dataset.rolePage === page && button.closest(".role-nav")) {
+      button.setAttribute("aria-current", "page");
+    } else {
+      button.removeAttribute("aria-current");
+    }
+  }
+  view.querySelector(`[data-role-panel="${page}"]`).scrollTop = 0;
 }
 
 function showLoginError(message) {
@@ -44,14 +59,12 @@ function renderStudentRoadmap(user) {
   document.querySelector("#roadmap-count").textContent =
     `${completed} of ${courses.length} courses completed`;
   document.querySelector("#roadmap-progress-bar").value = percent;
-  document.querySelector("#home-progress").textContent = `${percent}% complete`;
+  document.querySelector("#home-progress").textContent = `${percent}%`;
+  document.querySelector("#home-progress-bar").value = percent;
   document.querySelector("#home-count").textContent =
     `${completed} of ${courses.length} courses completed`;
-  document.querySelector("#student-program").textContent = profile
-    ? `${majorName} · ${careerName}`
-    : "";
-  document.querySelector("#home-goal").textContent =
-    `Your course path is based on ${majorName} and ${careerName}.`;
+  document.querySelector("#student-program").textContent =
+    profile ? `${majorName} · ${careerName}` : "Your learning overview for today.";
   document.querySelector("#profile-name").textContent = `${user.firstName} ${user.lastName}`;
   document.querySelector("#profile-email").textContent = user.email;
   document.querySelector("#profile-major").textContent = `Major: ${majorName}`;
@@ -99,7 +112,7 @@ function renderStudentRoadmap(user) {
     list.append(item);
   }
 
-  showStudentPage("roadmap");
+  showStudentPage("home");
 }
 
 function showUser(user) {
@@ -110,20 +123,23 @@ function showUser(user) {
 
   loginView.hidden = true;
   dashboardError.hidden = true;
+  document.title = "Home | Sherpa";
   for (const roleView of Object.values(roleViews)) {
     roleView.hidden = true;
   }
   view.querySelector("[data-user-name]").textContent = user.firstName;
+  for (const name of view.querySelectorAll(".role-profile-name")) {
+    name.textContent = `${user.firstName} ${user.lastName}`;
+  }
+  for (const email of view.querySelectorAll(".role-profile-email")) {
+    email.textContent = user.email;
+  }
   if (user.role === "student") {
     renderStudentRoadmap(user);
+  } else {
+    showRolePage(user.role, "home");
   }
   view.hidden = false;
-  if (user.role === "student") {
-    requestAnimationFrame(() => {
-      const map = document.querySelector("#roadmap-map-scroll");
-      map.scrollTop = map.scrollHeight;
-    });
-  }
 }
 
 async function loadExistingSession() {
@@ -181,64 +197,28 @@ document.querySelectorAll("[data-student-page]").forEach((button) => {
   });
 });
 
-const roadmapMap = document.querySelector("#roadmap-map-scroll");
-let roadmapDrag = null;
-let suppressRoadmapClick = false;
-
-roadmapMap.addEventListener("pointerdown", (event) => {
-  if (!event.isPrimary || event.button !== 0 || event.pointerType === "touch") {
-    return;
-  }
-  roadmapDrag = {
-    pointerId: event.pointerId,
-    startY: event.clientY,
-    startScrollTop: roadmapMap.scrollTop,
-    moved: false
-  };
-});
-
-document.addEventListener("pointermove", (event) => {
-  if (!roadmapDrag || event.pointerId !== roadmapDrag.pointerId) {
-    return;
-  }
-  if (!roadmapDrag.moved && Math.abs(event.clientY - roadmapDrag.startY) > 4) {
-    roadmapDrag.moved = true;
-    roadmapMap.classList.add("is-dragging");
-  }
-  if (roadmapDrag.moved) {
-    event.preventDefault();
-    roadmapMap.scrollTop = roadmapDrag.startScrollTop + roadmapDrag.startY - event.clientY;
-  }
-}, { passive: false });
-
-function finishRoadmapDrag(event) {
-  if (!roadmapDrag || event.pointerId !== roadmapDrag.pointerId) {
-    return;
-  }
-  suppressRoadmapClick = roadmapDrag.moved;
-  roadmapMap.classList.remove("is-dragging");
-  roadmapDrag = null;
-  if (suppressRoadmapClick) {
-    window.setTimeout(() => {
-      suppressRoadmapClick = false;
-    }, 0);
-  }
+for (const [role, view] of [
+  ["teacher", roleViews.teacher],
+  ["employer", roleViews.employer]
+]) {
+  view.querySelectorAll("[data-role-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      showRolePage(role, button.dataset.rolePage);
+    });
+  });
 }
 
-document.addEventListener("pointerup", finishRoadmapDrag);
-document.addEventListener("pointercancel", finishRoadmapDrag);
-
-roadmapMap.addEventListener("click", (event) => {
-  if (suppressRoadmapClick && event.target instanceof Element &&
-      event.target.closest(".roadmap-course-link")) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }
-}, true);
-
-document.querySelector("[data-open-roadmap]").addEventListener("click", () => {
-  showStudentPage("roadmap");
-  document.querySelector("[data-student-page='roadmap']").focus();
+document.querySelectorAll("[data-open-profile]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const view = button.closest(".dashboard");
+    if (view === roleViews.student) {
+      showStudentPage("profile");
+    } else if (view === roleViews.teacher) {
+      showRolePage("teacher", "profile");
+    } else if (view === roleViews.employer) {
+      showRolePage("employer", "profile");
+    }
+  });
 });
 
 document.querySelectorAll("[data-signout]").forEach((button) => {
@@ -257,6 +237,7 @@ document.querySelectorAll("[data-signout]").forEach((button) => {
       }
       loginForm.reset();
       loginView.hidden = false;
+      document.title = "Sign in | Sherpa";
       loginError.hidden = true;
       document.querySelector("#email").focus();
     } catch (error) {
