@@ -16,6 +16,11 @@ const {
   startCourseQuiz,
   submitCourseQuiz
 } = require("./roadmap/quiz");
+const {
+  NetworkPostValidationError,
+  createNetworkPost,
+  listNetworkPosts
+} = require("./network/posts");
 
 const root = path.resolve(__dirname, "..");
 const port = Number(process.env.PORT) || 3000;
@@ -40,6 +45,8 @@ const publicFiles = {
   "/quiz-assets/chevron-right.svg": ["quiz-assets/chevron-right.svg", "image/svg+xml; charset=utf-8"],
   "/signin.css": ["signin.css", "text/css; charset=utf-8"],
   "/signin.js": ["signin.js", "text/javascript; charset=utf-8"],
+  "/network.js": ["network.js", "text/javascript; charset=utf-8"],
+  "/network.css": ["network.css", "text/css; charset=utf-8"],
   "/scroll-drag.js": ["scroll-drag.js", "text/javascript; charset=utf-8"],
   "/signup.js": ["signup.js", "text/javascript; charset=utf-8"]
 };
@@ -172,6 +179,32 @@ async function handleSession(request, response) {
   sendJson(response, 200, sessionPayload(session));
 }
 
+async function handleNetworkPosts(request, response) {
+  try {
+    const token = getCookie(request, "sherpa_session");
+    if (request.method === "GET") {
+      const posts = await listNetworkPosts(prisma, token);
+      sendJson(response, 200, { posts });
+      return;
+    }
+
+    const post = await createNetworkPost(prisma, token, await readJson(request));
+    sendJson(response, 201, { post });
+  } catch (error) {
+    if (
+      error instanceof SigninError ||
+      error instanceof NetworkPostValidationError ||
+      error.statusCode
+    ) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+
+    console.error("Network post request failed:", error);
+    sendJson(response, 500, { error: "We could not load community posts." });
+  }
+}
+
 async function handleSignout(request, response) {
   await signOut(prisma, getCookie(request, "sherpa_session"));
   sendJson(response, 200, { ok: true }, {
@@ -249,6 +282,16 @@ async function handleQuizAttempt(request, response, attemptId, submit) {
 
 async function handleRequest(request, response) {
   const pathname = new URL(request.url, "http://localhost").pathname;
+  if (pathname === "/api/network/posts") {
+    if (!["GET", "POST"].includes(request.method)) {
+      response.setHeader("Allow", "GET, POST");
+      sendJson(response, 405, { error: "Use GET or POST to access community posts." });
+      return;
+    }
+    await handleNetworkPosts(request, response);
+    return;
+  }
+
   const courseQuizMatch = pathname.match(/^\/api\/roadmap\/courses\/([^/]+)\/quizzes$/);
   if (courseQuizMatch) {
     if (request.method !== "POST") {
