@@ -550,6 +550,10 @@
 }
 
 .network-tab:focus-visible,
+.post-like-button:focus-visible,
+.post-comments-toggle:focus-visible,
+.post-comment-form textarea:focus-visible,
+.comment-like-button:focus-visible,
 .post-composer input:focus-visible,
 .post-composer textarea:focus-visible {
   outline: 3px solid rgb(97 85 245 / 25%);
@@ -798,11 +802,344 @@
   white-space: pre-wrap;
 }
 
+.post-actions {
+  display: flex;
+  min-width: 0;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+}
+
+.post-like-button {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5e6274;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.post-like-button[aria-pressed="true"] {
+  background: #fff0f3;
+  color: #b84065;
+}
+
+.post-like-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.post-like-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.post-like-count,
+.post-like-status {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.post-like-status {
+  margin-left: auto;
+}
+
+.post-like-status:empty {
+  display: none;
+}
+
+.post-comments-toggle {
+  min-height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5e6274;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.post-comments-toggle[aria-expanded="true"] {
+  background: #f2e8fa;
+  color: #7045a6;
+}
+
+.post-comments {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ece8f2;
+}
+
+.post-comment-list {
+  display: grid;
+  max-height: 180px;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.post-comments-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.post-comment {
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  border-radius: 8px;
+  background: #f7f5fa;
+}
+
+.post-comment-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.post-comment-heading strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-comment-heading time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.post-creator-badge {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #eee5fa;
+  color: #7045a6;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.post-comment-body {
+  margin: 0;
+  color: #4d5c74;
+  font-size: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.comment-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.comment-like-button {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5e6274;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.comment-like-button[aria-pressed="true"] {
+  background: #fff0f3;
+  color: #b84065;
+}
+
+.comment-like-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.comment-like-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.comment-like-count,
+.comment-like-status {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.comment-like-status {
+  margin-left: auto;
+}
+
+.comment-like-status:empty {
+  display: none;
+}
+
+.post-comment-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.post-comment-status:empty {
+  display: none;
+}
+
+.post-comment-form {
+  display: grid;
+  gap: 6px;
+}
+
+.post-comment-form label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.post-comment-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  max-height: 120px;
+  padding: 7px 8px;
+  border: 1px solid #e2e6ef;
+  border-radius: 8px;
+  background: #fbfcff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  resize: vertical;
+}
+
+.post-comment-submit-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.post-comment-submit {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(120deg, #8554c2, #6558cb);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.post-comment-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .post-feed-status {
   min-height: 0;
   margin: 0;
   color: var(--muted);
   font-size: 10px;
+}
+
+.dashboard-teacher .network-tabs {
+  border-color: #e6e1d7;
+  background: #fffdf9;
+}
+
+.dashboard-teacher .network-tab[aria-pressed="true"] {
+  background: #ede8f4;
+  color: #6840c9;
+}
+
+.dashboard-teacher .post-composer,
+.dashboard-teacher .post-feed {
+  border-color: #e6e1d7;
+  background: #fffdf9;
+}
+
+.dashboard-teacher .post-composer h3,
+.dashboard-teacher .post-feed-heading h3,
+.dashboard-teacher .post-composer label,
+.dashboard-teacher .post-author-identity strong,
+.dashboard-teacher .community-post h4,
+.dashboard-teacher .post-comment-heading strong,
+.dashboard-teacher .post-comment-form label {
+  color: #242037;
+}
+
+.dashboard-teacher .post-description,
+.dashboard-teacher .post-feed-heading p,
+.dashboard-teacher .post-author-identity span,
+.dashboard-teacher .post-author time,
+.dashboard-teacher .community-post-body,
+.dashboard-teacher .post-like-count,
+.dashboard-teacher .post-like-status,
+.dashboard-teacher .post-comment-status,
+.dashboard-teacher .post-comment-heading time,
+.dashboard-teacher .comment-like-count,
+.dashboard-teacher .comment-like-status,
+.dashboard-teacher .post-comment-body {
+  color: #716b7c;
+}
+
+.dashboard-teacher .post-composer input,
+.dashboard-teacher .post-composer textarea,
+.dashboard-teacher .community-post {
+  border-color: #e6e1d7;
+  background: #fff;
+  color: #242037;
+}
+
+.dashboard-teacher .post-subject-tag,
+.dashboard-teacher .post-comments-toggle[aria-expanded="true"],
+.dashboard-teacher .post-comment,
+.dashboard-teacher .post-creator-badge {
+  background: #ede8f4;
+  color: #6840c9;
+}
+
+.dashboard-teacher .post-like-button,
+.dashboard-teacher .post-comments-toggle,
+.dashboard-teacher .comment-like-button {
+  color: #716b7c;
+}
+
+.dashboard-teacher .post-like-button[aria-pressed="true"],
+.dashboard-teacher .comment-like-button[aria-pressed="true"] {
+  background: #fff0f3;
+  color: #b84065;
+}
+
+.dashboard-teacher .post-comments {
+  border-color: #e6e1d7;
+}
+
+.dashboard-teacher .post-comment-form textarea {
+  border-color: #e6e1d7;
+  background: #fffdf9;
+  color: #242037;
 }
 
 .dashboard-employer .network-tabs {
@@ -833,7 +1170,13 @@
 .dashboard-employer .post-feed-heading p,
 .dashboard-employer .post-author-identity span,
 .dashboard-employer .post-author time,
-.dashboard-employer .community-post-body {
+.dashboard-employer .community-post-body,
+.dashboard-employer .post-like-count,
+.dashboard-employer .post-like-status,
+.dashboard-employer .post-comment-status,
+.dashboard-employer .post-comment-heading time,
+.dashboard-employer .comment-like-count,
+.dashboard-employer .comment-like-status {
   color: #b7c4c4;
 }
 
@@ -848,6 +1191,61 @@
 .dashboard-employer .post-subject-tag {
   background: #263d36;
   color: #bce4ce;
+}
+
+.dashboard-employer .post-like-button {
+  color: #b7c4c4;
+}
+
+.dashboard-employer .post-like-button[aria-pressed="true"] {
+  background: #4a3339;
+  color: #f0a8bb;
+}
+
+.dashboard-employer .post-comments-toggle {
+  color: #b7c4c4;
+}
+
+.dashboard-employer .post-comments-toggle[aria-expanded="true"] {
+  background: #263d36;
+  color: #bce4ce;
+}
+
+.dashboard-employer .post-comments {
+  border-color: #3a494b;
+}
+
+.dashboard-employer .post-comment {
+  background: #202d2f;
+}
+
+.dashboard-employer .post-comment-heading strong,
+.dashboard-employer .post-comment-form label {
+  color: #f5f1e8;
+}
+
+.dashboard-employer .post-comment-body {
+  color: #b7c4c4;
+}
+
+.dashboard-employer .comment-like-button {
+  color: #b7c4c4;
+}
+
+.dashboard-employer .comment-like-button[aria-pressed="true"] {
+  background: #4a3339;
+  color: #f0a8bb;
+}
+
+.dashboard-employer .post-creator-badge {
+  background: #263d36;
+  color: #bce4ce;
+}
+
+.dashboard-employer .post-comment-form textarea {
+  border-color: #3a494b;
+  background: #1b282a;
+  color: #f5f1e8;
 }
 
 @media (max-width: 359px) {

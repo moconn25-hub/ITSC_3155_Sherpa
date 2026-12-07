@@ -434,6 +434,17 @@
               </select>
             </div>
             <p class="hint" id="major-hint">Choose the major or concentration closest to yours.</p>
+            <label class="field-label" for="year-classification">Year classification</label>
+            <div class="select-wrap">
+              <select id="year-classification" name="yearClassification" required>
+                <option value="" selected disabled>Select your year</option>
+                <option value="Freshman">Freshman</option>
+                <option value="Sophomore">Sophomore</option>
+                <option value="Junior">Junior</option>
+                <option value="Senior">Senior</option>
+                <option value="Graduate">Graduate</option>
+              </select>
+            </div>
             <label class="field-label" for="career">Desired/current career field</label>
             <div class="select-wrap">
               <select
@@ -467,6 +478,27 @@
               </select>
             </div>
             <p class="hint" id="career-hint">Choose the career field that best matches your interests or current role.</p>
+          </div>
+          <div id="teacher-profile" hidden>
+            <label class="field-label" for="teacher-school">School</label>
+            <input id="teacher-school" name="school" type="text" maxlength="120" placeholder="School or institution" required disabled>
+            <label class="field-label" for="teacher-concentration">Concentration</label>
+            <div class="select-wrap">
+              <select id="teacher-concentration" name="concentration" required disabled>
+                <option value="" selected disabled>Select your concentration</option>
+                <option value="artificial-intelligence-bs">Artificial Intelligence, B.S.</option>
+                <option value="computer-science-ba">Computer Science, B.A.</option>
+                <option value="computer-science-bs">Computer Science, B.S.</option>
+                <option value="data-science-bs">Data Science, B.S.</option>
+                <option value="sports-analytics-bs">Sports Analytics, B.S.</option>
+              </select>
+            </div>
+          </div>
+          <div id="employer-profile" hidden>
+            <label class="field-label" for="employer-organization">Organization</label>
+            <input id="employer-organization" name="organization" type="text" maxlength="120" placeholder="Company or organization" required disabled>
+            <label class="field-label" for="employer-job-title">Role</label>
+            <input id="employer-job-title" name="jobTitle" type="text" maxlength="120" placeholder="Your role at the organization" required disabled>
           </div>
         </div>
         <section class="skill-assessment" id="skill-assessment" aria-labelledby="skills-heading" hidden>

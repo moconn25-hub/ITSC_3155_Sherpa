@@ -11,11 +11,15 @@ database SQLite as DB
 
 Visitor -> UI: Enter email, password,\nfirst name, last name, classification
 opt Classification is student
-  Visitor -> UI: Select major and desired career field
+  Visitor -> UI: Select major, year, career field,\nand answer skill assessment
+else Classification is teacher
+  Visitor -> UI: Enter school and select concentration
+else Classification is employer
+  Visitor -> UI: Enter organization and role
 end
 Visitor -> UI: Submit sign-up form
 UI -> API: POST /api/auth/signup\n(submitted form fields)
-API -> Auth: Validate common fields and email;\nrequire major and career for students
+API -> Auth: Validate common fields and role-specific profile details
 
 alt Invalid input
   Auth --> API: Validation errors
@@ -23,8 +27,8 @@ alt Invalid input
   UI --> Visitor: Show field errors
 else Valid input
   Auth -> Auth: Normalize email\nand hash password
-  Auth -> Prisma: Create User; add student profile\nonly for student classification
-  Prisma -> DB: Insert User and optional Profile\nin one transaction
+  Auth -> Prisma: Create User and role-specific Profile;\ncreate roadmap for students
+  Prisma -> DB: Insert User, Profile, and optional roadmap\nin one transaction
   alt Email already exists
     DB --> Prisma: Unique constraint violation
     Prisma --> Auth: Unique constraint error
@@ -32,15 +36,11 @@ else Valid input
     API --> UI: 409 Conflict
     UI --> Visitor: Show account-exists message
   else Account created
-    DB --> Prisma: Persisted User and optional Profile
-    Prisma --> Auth: Created User and optional Profile
+    DB --> Prisma: Persisted User and Profile
+    Prisma --> Auth: Created User and Profile
     Auth --> API: Account created
     API --> UI: 201 Created
-    alt Classification is student
-      UI --> Visitor: Continue to major skill assessment
-    else Classification is teacher or employer
-      UI --> Visitor: Continue to role home/profile
-    end
+    UI --> Visitor: Continue to role home/profile
   end
 end
 @enduml

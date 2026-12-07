@@ -2,6 +2,7 @@ const loginForm = document.querySelector("#login-form");
 const loginView = document.querySelector("#login-view");
 const loginError = document.querySelector("#login-error");
 const dashboardError = document.querySelector("#dashboard-error");
+let activeUser = null;
 const roleViews = {
   student: document.querySelector("#student-view"),
   teacher: document.querySelector("#instructor-view"),
@@ -123,6 +124,7 @@ function showUser(user) {
 
   loginView.hidden = true;
   dashboardError.hidden = true;
+  activeUser = user;
   document.title = "Home | Sherpa";
   for (const roleView of Object.values(roleViews)) {
     roleView.hidden = true;
@@ -134,12 +136,51 @@ function showUser(user) {
   for (const email of view.querySelectorAll(".role-profile-email")) {
     email.textContent = user.email;
   }
+  populateProfileDetails(user);
+  setProfilePicture(user.role, Boolean(user.profile?.hasProfilePicture));
   if (user.role === "student") {
     renderStudentRoadmap(user);
   } else {
     showRolePage(user.role, "home");
   }
   view.hidden = false;
+}
+
+function populateProfileDetails(user) {
+  const profile = user.profile || {};
+  const major = profile.majorProgram?.name || "";
+  const career = profile.desiredCareer?.name || "";
+
+  if (user.role === "student") {
+    document.querySelector("#profile-major").textContent =
+      `Concentration: ${major || "Not set"}`;
+    document.querySelector("#profile-career").textContent =
+      `Career goal: ${career || "Not set"}`;
+    document.querySelector("#profile-year-classification").value =
+      profile.yearClassification || "";
+  } else if (user.role === "teacher") {
+    document.querySelector("#profile-school").value = profile.school || "";
+    document.querySelector("#profile-teacher-concentration").value = major;
+  } else if (user.role === "employer") {
+    document.querySelector("#profile-organization").value = profile.organization || "";
+    document.querySelector("#profile-job-title").value = profile.jobTitle || "";
+  }
+}
+
+function setProfilePicture(role, hasPicture, refresh = false) {
+  const control = document.querySelector(`[data-profile-picture-control="${role}"]`);
+  const preview = control.querySelector(".profile-picture-preview");
+  const placeholder = control.querySelector(".profile-picture-placeholder");
+  if (!hasPicture) {
+    preview.hidden = true;
+    preview.removeAttribute("src");
+    placeholder.hidden = false;
+    return;
+  }
+
+  preview.hidden = false;
+  placeholder.hidden = true;
+  preview.src = `/api/auth/profile-picture${refresh ? `?v=${Date.now()}` : ""}`;
 }
 
 async function loadExistingSession() {
@@ -159,6 +200,106 @@ async function loadExistingSession() {
     );
   }
 }
+
+document.querySelectorAll("[data-profile-picture-input]").forEach((input) => {
+  const control = input.closest("[data-profile-picture-control]");
+  const preview = control.querySelector(".profile-picture-preview");
+  const placeholder = control.querySelector(".profile-picture-placeholder");
+  preview.addEventListener("error", () => {
+    preview.hidden = true;
+    placeholder.hidden = false;
+  });
+
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const role = control.dataset.profilePictureControl;
+    const status = control.querySelector(".profile-picture-status");
+    const previousPicture = Boolean(activeUser?.profile?.hasProfilePicture);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      status.textContent = "Choose a JPEG, PNG, or WebP image.";
+      input.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      status.textContent = "Profile pictures must be 2 MB or smaller.";
+      input.value = "";
+      return;
+    }
+
+    const temporaryUrl = URL.createObjectURL(file);
+    preview.src = temporaryUrl;
+    preview.hidden = false;
+    placeholder.hidden = true;
+    status.textContent = "Uploading your headshot...";
+    input.disabled = true;
+
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => resolve(reader.result));
+        reader.addEventListener("error", () => reject(new Error("We could not read that image.")));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch("/api/auth/profile-picture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "We could not upload your headshot.");
+      }
+
+      activeUser.profile = activeUser.profile || {};
+      activeUser.profile.hasProfilePicture = true;
+      setProfilePicture(role, true, true);
+      status.textContent = "Your headshot has been uploaded.";
+    } catch (error) {
+      setProfilePicture(role, previousPicture);
+      status.textContent = error instanceof Error
+        ? error.message
+        : "We could not upload your headshot.";
+    } finally {
+      URL.revokeObjectURL(temporaryUrl);
+      input.value = "";
+      input.disabled = false;
+    }
+  });
+});
+
+document.querySelectorAll("[data-profile-form]").forEach((profileForm) => {
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = profileForm.querySelector(".profile-save-status");
+    const submitButton = profileForm.querySelector('button[type="submit"]');
+    status.textContent = "Saving your profile...";
+    submitButton.disabled = true;
+
+    try {
+      const response = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(profileForm).entries()))
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "We could not update your profile.");
+      }
+
+      activeUser.profile = result.profile;
+      populateProfileDetails(activeUser);
+      status.textContent = "Your profile has been updated.";
+    } catch (error) {
+      status.textContent = error instanceof Error
+        ? error.message
+        : "We could not update your profile.";
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -235,6 +376,7 @@ document.querySelectorAll("[data-signout]").forEach((button) => {
       for (const roleView of Object.values(roleViews)) {
         roleView.hidden = true;
       }
+      activeUser = null;
       loginForm.reset();
       loginView.hidden = false;
       document.title = "Sign in | Sherpa";

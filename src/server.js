@@ -4,6 +4,14 @@ const path = require("node:path");
 const prisma = require("./data/prisma");
 const { createSignup, SignupValidationError, DuplicateEmailError } = require("./auth/signup");
 const {
+  ProfileDetailsValidationError,
+  ProfilePictureNotFoundError,
+  ProfilePictureValidationError,
+  getProfilePicture,
+  saveProfilePicture,
+  updateProfileDetails
+} = require("./auth/profile");
+const {
   getSession,
   setCourseCompletion,
   signIn,
@@ -17,14 +25,21 @@ const {
   submitCourseQuiz
 } = require("./roadmap/quiz");
 const {
+  NetworkPostCommentNotFoundError,
+  NetworkPostNotFoundError,
   NetworkPostValidationError,
   createNetworkPost,
-  listNetworkPosts
+  createNetworkPostComment,
+  listNetworkPostComments,
+  listNetworkPosts,
+  setNetworkPostCommentLike,
+  setNetworkPostLike
 } = require("./network/posts");
 
 const root = path.resolve(__dirname, "..");
 const port = Number(process.env.PORT) || 3000;
 const maxRequestBytes = 16 * 1024;
+const maxProfilePictureRequestBytes = 3 * 1024 * 1024;
 const publicFiles = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
@@ -90,14 +105,22 @@ function sessionPayload(session) {
     lastName: user.lastName,
     role: user.role
   };
+  result.profile = user.profile
+    ? {
+        ...user.profile,
+        hasProfilePicture: Boolean(user.profile.profilePictureMimeType)
+      }
+    : null;
+  if (result.profile) {
+    delete result.profile.profilePictureMimeType;
+  }
   if (user.role === "student") {
-    result.profile = user.profile;
     result.roadmap = user.roadmap;
   }
   return { user: result };
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = maxRequestBytes) {
   if (!request.headers["content-type"]?.startsWith("application/json")) {
     const error = new Error("Send request details as JSON.");
     error.statusCode = 415;
@@ -108,7 +131,7 @@ async function readJson(request) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > maxRequestBytes) {
+    if (size > maxBytes) {
       const error = new Error("Request body is too large.");
       error.statusCode = 413;
       throw error;
@@ -179,6 +202,66 @@ async function handleSession(request, response) {
   sendJson(response, 200, sessionPayload(session));
 }
 
+async function handleProfileUpdate(request, response) {
+  try {
+    const profile = await updateProfileDetails(
+      prisma,
+      getCookie(request, "sherpa_session"),
+      await readJson(request)
+    );
+    sendJson(response, 200, { profile });
+  } catch (error) {
+    if (error instanceof SigninError || error instanceof ProfileDetailsValidationError) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+    if (error.statusCode) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+
+    console.error("Profile update failed:", error);
+    sendJson(response, 500, { error: "We could not update your profile. Please try again later." });
+  }
+}
+
+async function handleProfilePicture(request, response) {
+  try {
+    const token = getCookie(request, "sherpa_session");
+    if (request.method === "GET") {
+      const { image, mimeType } = await getProfilePicture(prisma, token);
+      response.writeHead(200, {
+        "Content-Type": mimeType,
+        "Content-Length": image.length,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store"
+      });
+      response.end(image);
+      return;
+    }
+
+    await saveProfilePicture(
+      prisma,
+      token,
+      await readJson(request, maxProfilePictureRequestBytes)
+    );
+    sendJson(response, 200, { ok: true });
+  } catch (error) {
+    if (
+      error instanceof SigninError ||
+      error instanceof ProfilePictureNotFoundError ||
+      error instanceof ProfilePictureValidationError ||
+      error.statusCode
+    ) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+
+    console.error("Profile picture request failed:", error);
+    sendJson(response, 500, { error: "We could not load or save your profile picture." });
+  }
+}
+
 async function handleNetworkPosts(request, response) {
   try {
     const token = getCookie(request, "sherpa_session");
@@ -202,6 +285,88 @@ async function handleNetworkPosts(request, response) {
 
     console.error("Network post request failed:", error);
     sendJson(response, 500, { error: "We could not load community posts." });
+  }
+}
+
+async function handleNetworkPostLike(request, response, postId) {
+  try {
+    const liked = request.method === "PUT";
+    const like = await setNetworkPostLike(
+      prisma,
+      getCookie(request, "sherpa_session"),
+      postId,
+      liked
+    );
+    sendJson(response, 200, { like });
+  } catch (error) {
+    if (
+      error instanceof SigninError ||
+      error instanceof NetworkPostNotFoundError ||
+      error.statusCode
+    ) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+
+    console.error("Network post like request failed:", error);
+    sendJson(response, 500, { error: "We could not update this post's like." });
+  }
+}
+
+async function handleNetworkPostComments(request, response, postId) {
+  try {
+    const token = getCookie(request, "sherpa_session");
+    if (request.method === "GET") {
+      const result = await listNetworkPostComments(prisma, token, postId);
+      sendJson(response, 200, result);
+      return;
+    }
+
+    const result = await createNetworkPostComment(
+      prisma,
+      token,
+      postId,
+      await readJson(request)
+    );
+    sendJson(response, 201, result);
+  } catch (error) {
+    if (
+      error instanceof SigninError ||
+      error instanceof NetworkPostNotFoundError ||
+      error instanceof NetworkPostValidationError ||
+      error.statusCode
+    ) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+
+    console.error("Network post comments request failed:", error);
+    sendJson(response, 500, { error: "We could not load community comments." });
+  }
+}
+
+async function handleNetworkPostCommentLike(request, response, commentId) {
+  try {
+    const liked = request.method === "PUT";
+    const like = await setNetworkPostCommentLike(
+      prisma,
+      getCookie(request, "sherpa_session"),
+      commentId,
+      liked
+    );
+    sendJson(response, 200, { like });
+  } catch (error) {
+    if (
+      error instanceof SigninError ||
+      error instanceof NetworkPostCommentNotFoundError ||
+      error.statusCode
+    ) {
+      sendJson(response, error.statusCode, { error: error.message });
+      return;
+    }
+
+    console.error("Network post comment like request failed:", error);
+    sendJson(response, 500, { error: "We could not update this comment's like." });
   }
 }
 
@@ -282,6 +447,51 @@ async function handleQuizAttempt(request, response, attemptId, submit) {
 
 async function handleRequest(request, response) {
   const pathname = new URL(request.url, "http://localhost").pathname;
+  const networkCommentLikeMatch = pathname.match(/^\/api\/network\/comments\/([^/]+)\/like$/);
+  if (networkCommentLikeMatch) {
+    if (!["PUT", "DELETE"].includes(request.method)) {
+      response.setHeader("Allow", "PUT, DELETE");
+      sendJson(response, 405, { error: "Use PUT or DELETE to like a comment." });
+      return;
+    }
+    await handleNetworkPostCommentLike(
+      request,
+      response,
+      decodeURIComponent(networkCommentLikeMatch[1])
+    );
+    return;
+  }
+
+  const networkPostCommentsMatch = pathname.match(/^\/api\/network\/posts\/([^/]+)\/comments$/);
+  if (networkPostCommentsMatch) {
+    if (!["GET", "POST"].includes(request.method)) {
+      response.setHeader("Allow", "GET, POST");
+      sendJson(response, 405, { error: "Use GET or POST to access post comments." });
+      return;
+    }
+    await handleNetworkPostComments(
+      request,
+      response,
+      decodeURIComponent(networkPostCommentsMatch[1])
+    );
+    return;
+  }
+
+  const networkPostLikeMatch = pathname.match(/^\/api\/network\/posts\/([^/]+)\/like$/);
+  if (networkPostLikeMatch) {
+    if (!["PUT", "DELETE"].includes(request.method)) {
+      response.setHeader("Allow", "PUT, DELETE");
+      sendJson(response, 405, { error: "Use PUT or DELETE to like a community post." });
+      return;
+    }
+    await handleNetworkPostLike(
+      request,
+      response,
+      decodeURIComponent(networkPostLikeMatch[1])
+    );
+    return;
+  }
+
   if (pathname === "/api/network/posts") {
     if (!["GET", "POST"].includes(request.method)) {
       response.setHeader("Allow", "GET, POST");
@@ -359,6 +569,24 @@ async function handleRequest(request, response) {
       return;
     }
     await handleSession(request, response);
+    return;
+  }
+  if (pathname === "/api/auth/profile") {
+    if (request.method !== "PATCH") {
+      response.setHeader("Allow", "PATCH");
+      sendJson(response, 405, { error: "Use PATCH to update your profile." });
+      return;
+    }
+    await handleProfileUpdate(request, response);
+    return;
+  }
+  if (pathname === "/api/auth/profile-picture") {
+    if (!["GET", "POST"].includes(request.method)) {
+      response.setHeader("Allow", "GET, POST");
+      sendJson(response, 405, { error: "Use GET or POST to access your profile picture." });
+      return;
+    }
+    await handleProfilePicture(request, response);
     return;
   }
   if (pathname === "/api/auth/signout") {
