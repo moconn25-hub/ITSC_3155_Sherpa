@@ -3,8 +3,10 @@
   <head>
     <meta charset="utf-8">
     <link rel="stylesheet" href="signin.css">
+    <link rel="stylesheet" href="network.css">
     <script src="scroll-drag.js" defer></script>
     <script src="signin.js" defer></script>
+    <script src="network.js" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign in | Sherpa</title>
   </head>
@@ -137,7 +139,8 @@
         <section class="student-panel destination-panel" data-student-panel="network" aria-labelledby="student-network-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Community</p>
           <h2 id="student-network-heading">Network</h2>
-          <p>Connect with classmates, instructors, and employers here. Network features are coming soon.</p>
+          <p>Find people in the Sherpa community and start a conversation.</p>
+          <div class="network-chat-mount"></div>
         </section>
         <section class="student-panel destination-panel" data-student-panel="job-readiness" aria-labelledby="job-readiness-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Career development</p>
@@ -233,7 +236,8 @@
         <section class="role-panel destination-panel" data-role-panel="network" aria-labelledby="teacher-network-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Community</p>
           <h2 id="teacher-network-heading">Network</h2>
-          <p>Connect with students and fellow educators here. Network features are coming soon.</p>
+          <p>Find people in the Sherpa community and start a conversation.</p>
+          <div class="network-chat-mount"></div>
         </section>
         <section class="role-panel destination-panel" data-role-panel="students" aria-labelledby="teacher-students-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Learner community</p>
@@ -307,7 +311,8 @@
         <section class="role-panel destination-panel" data-role-panel="network" aria-labelledby="employer-network-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Community</p>
           <h2 id="employer-network-heading">Network</h2>
-          <p>Connect with students and educators here. Network features are coming soon.</p>
+          <p>Find people in the Sherpa community and start a conversation.</p>
+          <div class="network-chat-mount"></div>
         </section>
         <section class="role-panel destination-panel" data-role-panel="students" aria-labelledby="employer-students-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Talent community</p>
@@ -329,6 +334,103 @@
           <button type="button" data-role-page="profile"><img src="dashboard-assets/employer/0c1ed.svg" alt="" aria-hidden="true"><span>Profile</span></button>
         </nav>
       </section>
+
+      <template id="network-chat-template">
+        <div class="network-content">
+          <div class="network-tabs" role="group" aria-label="Network content">
+            <button type="button" class="network-tab" data-network-tab="messages" aria-pressed="true">Messages</button>
+            <button type="button" class="network-tab" data-network-tab="posts" aria-pressed="false">Community posts</button>
+          </div>
+          <div class="network-messages" data-network-view="messages">
+          <div class="network-chat">
+          <aside class="chat-sidebar" aria-label="People directory">
+            <div class="chat-directory-heading">
+              <h3>People</h3>
+              <span class="sample-directory-tag">Sample directory</span>
+            </div>
+            <label class="contact-search-label">
+              Search by name, role, or major
+              <input class="contact-search" type="search" placeholder="Search people" autocomplete="off">
+            </label>
+            <p class="directory-note">Sample contacts only. Messages and attachments are not saved or delivered.</p>
+            <p class="contact-empty" hidden>No people match your search.</p>
+            <div class="contact-list" aria-label="People to chat with"></div>
+          </aside>
+          <section class="chat-panel" aria-label="Conversation">
+            <div class="conversation-empty">
+              <span class="conversation-icon" aria-hidden="true">✦</span>
+              <h3>Choose someone to chat with</h3>
+              <p>Select a person from the directory to open a conversation.</p>
+            </div>
+            <div class="conversation-active" hidden>
+              <header class="conversation-header">
+                <button class="back-to-people" type="button">People</button>
+                <div>
+                  <h3 class="conversation-name"></h3>
+                  <p class="conversation-detail"></p>
+                </div>
+              </header>
+              <div class="chat-thread" role="log" aria-label="Conversation messages" aria-live="polite"></div>
+              <p class="chat-status" role="status" aria-live="polite"></p>
+              <form class="message-form">
+                <label class="message-label">
+                  Write a message
+                  <textarea rows="2" placeholder="Write a message..." autocomplete="off"></textarea>
+                </label>
+                <div class="pending-attachments" aria-live="polite"></div>
+                <div class="message-toolbar">
+                  <div class="attachment-actions">
+                    <label class="attachment-button">
+                      <input class="attachment-input" type="file" multiple aria-label="Choose files to attach">
+                      <span aria-hidden="true">＋</span> Files
+                    </label>
+                    <label class="attachment-button">
+                      <input class="attachment-input" type="file" accept="image/*,video/*" multiple aria-label="Choose pictures or videos to attach">
+                      <span aria-hidden="true">▧</span> Photos/videos
+                    </label>
+                  </div>
+                  <button class="send-button" type="submit">Send</button>
+                </div>
+              </form>
+            </div>
+          </section>
+          </div>
+          </div>
+          <section class="network-posts" data-network-view="posts" aria-label="Community posts" hidden>
+            <form class="post-composer">
+              <div>
+                <p class="post-eyebrow">Share with the community</p>
+                <h3>Create a post</h3>
+                <p class="post-description">Choose a subject, add a clear title, and use the body to share details or ask a question.</p>
+              </div>
+              <label>
+                Subject
+                <input class="post-subject" name="subject" type="text" maxlength="80" placeholder="e.g. Career advice" required>
+              </label>
+              <label>
+                Title
+                <input class="post-title" name="title" type="text" maxlength="140" placeholder="What would you like to discuss?" required>
+              </label>
+              <label>
+                Body
+                <textarea class="post-body" name="body" rows="4" maxlength="5000" placeholder="Add context, details, or a question for the community..." required></textarea>
+              </label>
+              <div class="post-submit-row">
+                <p class="post-form-status" role="status" aria-live="polite"></p>
+                <button class="publish-post" type="submit">Publish post</button>
+              </div>
+            </form>
+            <div class="post-feed">
+              <div class="post-feed-heading">
+                <h3>Community posts</h3>
+                <p>Posts from Sherpa members</p>
+              </div>
+              <div class="post-list" aria-live="polite"></div>
+              <p class="post-feed-status" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+      </template>
     </main>
   </body>
 </html>

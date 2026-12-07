@@ -21,7 +21,7 @@ create test questions.
 In Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution blocks `npm` or `npx` (for example, `npm.cmd start`).
 
 **Descriptions of the implemented features:**
-- Role-specific home dashboards: students, teachers, and employers each land on a home screen with role-appropriate navigation and quick actions. Student roadmap progress is calculated from saved mastered courses. Contribution metrics for teachers and employers are not available yet; related pages are clearly marked as coming soon.
+- Role-specific home dashboards: students, teachers, and employers each land on a home screen with role-appropriate navigation and quick actions. Student roadmap progress is calculated from saved mastered courses. Contribution metrics and other unfinished tools are clearly marked as coming soon.
 - Sign in page\
 
 **Sign-up page**\
@@ -32,6 +32,9 @@ Sign in with the email, password, and role used during sign-up. The server verif
 
 **Roadmap experience**\
 Students can navigate between Home, Roadmap, Skills, Network, and Profile; Home also links to Job Readiness. The roadmap ascends from Base Camp to a Career Summit through numbered, alternating checkpoints; each checkpoint links to course details and a skill-aligned mastery test. The course progress bar shows the student's best quiz score, and only a perfect score marks the course mastered. Roadmap progress is based on saved mastered courses. Long routes scroll independently of the student navigation and can be explored by holding and dragging the trail. Seeded courses and their roadmap paths are illustrative samples, not official degree requirements.
+
+**Network chat**\
+Students, teachers, and employers can open Network from their role navigation, search sample contacts, exchange demo messages with files or photos/videos, and publish community posts with a subject, title, and body. Posts are saved in SQLite and show the author's name, role, and industry; students use their career goal as industry, while teachers and employers use Education and Technology. Contact search, direct message delivery, and attachment storage are not connected to a backend.
 
 Application pages share a responsive shell capped at 430 by 874 pixels on desktop and fill the viewport on mobile. Longer content areas support mouse click-and-drag scrolling; touch scrolling remains native.
 

@@ -19,6 +19,7 @@ model User {
   profile  Profile?
   roadmap  Roadmap?
   sessions AuthSession[]
+  networkPosts NetworkPost[]
 }
 
 model Profile {
@@ -221,4 +222,19 @@ model AuthSession {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model NetworkPost {
+  id        String   @id @default(cuid())
+  authorId  String
+  industry  String
+  subject   String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([createdAt])
 }
