@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const { seedQuizQuestions } = require("./quiz-seed");
+const uncCharlotteCatalog = require("../src/courses/catalogs/unc-charlotte-2026-2027.json");
 
 const prisma = new PrismaClient();
 
@@ -218,6 +219,34 @@ function requireId(records, name, kind) {
 }
 
 async function seed() {
+  const sampleCatalog = await prisma.institution.upsert({
+    where: { slug: "sample-courses" },
+    update: { name: "Sherpa Sample Courses" },
+    create: {
+      id: "sample-courses",
+      slug: "sample-courses",
+      name: "Sherpa Sample Courses"
+    }
+  });
+  const uncCharlotte = await prisma.institution.upsert({
+    where: { slug: "unc-charlotte" },
+    update: {
+      name: uncCharlotteCatalog.name,
+      emailDomain: uncCharlotteCatalog.emailDomain,
+      catalogYear: uncCharlotteCatalog.catalogYear,
+      catalogScope: uncCharlotteCatalog.catalogScope,
+      catalogUrl: uncCharlotteCatalog.catalogUrl
+    },
+    create: {
+      id: "unc-charlotte",
+      slug: "unc-charlotte",
+      name: uncCharlotteCatalog.name,
+      emailDomain: uncCharlotteCatalog.emailDomain,
+      catalogYear: uncCharlotteCatalog.catalogYear,
+      catalogScope: uncCharlotteCatalog.catalogScope,
+      catalogUrl: uncCharlotteCatalog.catalogUrl
+    }
+  });
   const programsByName = await upsertNames(programs, prisma.program);
   const careersByName = await upsertNames(careerFields, prisma.careerField);
   const skillsByName = new Map();
@@ -234,20 +263,43 @@ async function seed() {
   const coursesByCode = new Map();
   for (const course of courses) {
     const record = await prisma.course.upsert({
-      where: { code: course.code },
+      where: {
+        institutionId_code: { institutionId: sampleCatalog.id, code: course.code }
+      },
       update: {
         title: course.title,
         description: "Illustrative sample only; not an official catalog entry or degree requirement.",
-        isSample: true
+        isSample: true,
+        institutionId: sampleCatalog.id
       },
       create: {
         code: course.code,
         title: course.title,
         description: "Illustrative sample only; not an official catalog entry or degree requirement.",
-        isSample: true
+        isSample: true,
+        institutionId: sampleCatalog.id
       }
     });
     coursesByCode.set(course.code, record.id);
+  }
+
+  for (const course of uncCharlotteCatalog.courses) {
+    await prisma.course.upsert({
+      where: {
+        institutionId_code: { institutionId: uncCharlotte.id, code: course.code }
+      },
+      update: {
+        title: course.title,
+        description: `Listed in the ${uncCharlotteCatalog.catalogYear}. See the official catalog for the current course description.`,
+        isSample: false
+      },
+      create: {
+        code: course.code,
+        title: course.title,
+        description: `Listed in the ${uncCharlotteCatalog.catalogYear}. See the official catalog for the current course description.`,
+        institutionId: uncCharlotte.id
+      }
+    });
   }
 
   for (const course of courses) {

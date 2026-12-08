@@ -144,6 +144,7 @@ function showUser(user) {
     showRolePage(user.role, "home");
   }
   view.hidden = false;
+  document.dispatchEvent(new Event("sherpa:session-changed"));
 }
 
 function populateProfileDetails(user) {
@@ -330,6 +331,16 @@ loginForm.addEventListener("submit", async (event) => {
   } finally {
     submitButton.disabled = false;
   }
+});
+
+document.addEventListener("sherpa:school-email-signin-success", (event) => {
+  const user = event.detail && event.detail.user;
+  if (!user || user.role !== "student") {
+    showLoginError("We could not verify that student account.");
+    return;
+  }
+  showUser(user);
+  showStudentPage("course-reviews");
 });
 
 document.querySelectorAll("[data-student-page]").forEach((button) => {

@@ -16,6 +16,7 @@ const continueButton = document.querySelector("#continue-signup");
 const createAccountButton = document.querySelector("#create-account");
 const backButton = document.querySelector("#back-to-account");
 const statusMessage = document.querySelector("#signup-status");
+const emailHint = document.querySelector("#email-hint");
 
 const skillSelects = Array.from(skillAssessment.querySelectorAll("select[data-skill]"));
 let isAssessingSkills = false;
@@ -30,6 +31,9 @@ function updateRoleFields() {
   const isStudent = roleSelect.value === "student";
   const isTeacher = roleSelect.value === "teacher";
   const isEmployer = roleSelect.value === "employer";
+  emailHint.textContent = isStudent
+    ? "Use a university-issued .edu address; other school domains must be configured by Sherpa."
+    : "Use an email address you can access.";
   studentProfile.hidden = !isStudent;
   teacherProfile.hidden = !isTeacher;
   employerProfile.hidden = !isEmployer;

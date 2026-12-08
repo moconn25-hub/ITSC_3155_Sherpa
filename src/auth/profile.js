@@ -1,6 +1,6 @@
 const { getSession, SigninError } = require("./signin");
 
-const yearClassifications = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"];
+const yearClassifications = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate", "Doctoral"];
 const maxProfilePictureBytes = 2 * 1024 * 1024;
 const profilePictureTypes = new Map([
   ["image/jpeg", (buffer) => buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff],
