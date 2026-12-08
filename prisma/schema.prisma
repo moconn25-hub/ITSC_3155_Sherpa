@@ -8,13 +8,14 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String
-  firstName    String
-  lastName     String
-  role         String // student, teacher, or employer
-  createdAt    DateTime @default(now())
+  id              String    @id @default(uuid())
+  email           String    @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  role            String // student, teacher, or employer
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
 
   profile                 Profile?
   roadmap                 Roadmap?
@@ -23,6 +24,10 @@ model User {
   networkPostLikes        NetworkPostLike[]
   networkPostComments     NetworkPostComment[]
   networkPostCommentLikes NetworkPostCommentLike[]
+  courseReviews           CourseReview[]
+  schoolEmailChallenge    SchoolEmailChallenge?
+  courseVerifications     CourseCompletionVerification[] @relation("CourseVerificationStudent")
+  reviewedVerifications   CourseCompletionVerification[] @relation("CourseVerificationReviewer")
 }
 
 model Profile {
@@ -42,6 +47,18 @@ model Profile {
   skillAssessments StudentSkill[]
 }
 
+model Institution {
+  id           String  @id @default(uuid())
+  slug         String  @unique
+  name         String
+  emailDomain  String? @unique
+  catalogYear  String?
+  catalogScope String?
+  catalogUrl   String?
+
+  courses Course[]
+}
+
 model Program {
   id   String @id @default(uuid())
   name String @unique
@@ -59,19 +76,82 @@ model CareerField {
 }
 
 model Course {
-  id          String   @id @default(uuid())
-  code        String   @unique
-  title       String
-  description String
-  isSample    Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id            String   @id @default(uuid())
+  code          String
+  title         String
+  description   String
+  isSample      Boolean  @default(false)
+  institutionId String?
+  createdAt     DateTime @default(now())
 
+  institution     Institution?                  @relation(fields: [institutionId], references: [id], onDelete: SetNull)
   programMappings ProgramCourse[]
   careerMappings  CourseCareer[]
   skills          CourseSkill[]
-  prerequisites   CoursePrerequisite[] @relation("CoursePrerequisite")
-  requiredFor     CoursePrerequisite[] @relation("CoursePrerequisiteOf")
+  prerequisites   CoursePrerequisite[]           @relation("CoursePrerequisite")
+  requiredFor     CoursePrerequisite[]           @relation("CoursePrerequisiteOf")
   roadmapEntries  RoadmapCourse[]
+  reviews         CourseReview[]
+  verifications   CourseCompletionVerification[]
+
+  @@unique([institutionId, code])
+  @@index([institutionId])
+}
+
+model CourseReview {
+  id                    String   @id @default(uuid())
+  courseId              String
+  userId                String
+  rating                Int
+  body                  String
+  termTaken             String   @default("NOT_REPORTED")
+  deliveryFormat        String   @default("NOT_REPORTED")
+  deliveryFormatDetails String?
+  grade                 String   @default("NOT_REPORTED")
+  gradeDetails          String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@index([courseId, createdAt])
+}
+
+model SchoolEmailChallenge {
+  userId                 String   @id
+  codeHash               String
+  salt                   String
+  expiresAt              DateTime
+  sentAt                 DateTime
+  attempts               Int      @default(0)
+  requestWindowStartedAt DateTime
+  requestsInWindow       Int      @default(1)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CourseCompletionVerification {
+  id               String    @id @default(uuid())
+  courseId         String
+  userId           String
+  status           String    @default("PENDING")
+  evidence         Bytes?
+  evidenceMimeType String?
+  evidenceIv       String?
+  evidenceAuthTag  String?
+  reviewerId       String?
+  reviewedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student  User   @relation("CourseVerificationStudent", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User?  @relation("CourseVerificationReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([courseId, userId])
+  @@index([status, createdAt])
 }
 
 model Skill {

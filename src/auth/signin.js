@@ -116,6 +116,7 @@ async function getSession(prisma, token, now = new Date()) {
           firstName: true,
           lastName: true,
           role: true,
+          emailVerifiedAt: true,
           profile: {
             select: {
               yearClassification: true,

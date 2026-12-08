@@ -15,6 +15,8 @@ describe("normalizeProfileDetails", () => {
   it("normalizes the profile fields required for each role", () => {
     expect(normalizeProfileDetails("student", { yearClassification: " Junior " }))
       .toEqual({ yearClassification: "Junior" });
+    expect(normalizeProfileDetails("student", { yearClassification: "Doctoral" }))
+      .toEqual({ yearClassification: "Doctoral" });
     expect(normalizeProfileDetails("teacher", {
       school: " UNC Charlotte ",
       concentration: " Computer Science, B.S. "

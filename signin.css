@@ -200,6 +200,114 @@ main {
   transform: translateY(1px);
 }
 
+#school-email-signin {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(38 61 101 / 3%);
+}
+
+#school-email-signin h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+#school-email-signin > p:first-of-type {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#school-email-signin-form,
+#school-email-code-form {
+  display: grid;
+  gap: 9px;
+}
+
+#school-email-code-form[hidden] {
+  display: none;
+}
+
+#school-email-signin label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#school-email-signin input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+#school-email-signin input:focus-visible {
+  border-color: var(--link);
+  outline: 3px solid rgb(97 85 245 / 14%);
+}
+
+#school-email-signin button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#school-email-signin button:hover {
+  background: var(--accent-hover);
+}
+
+#school-email-signin button:focus-visible {
+  outline: 3px solid rgb(97 85 245 / 40%);
+  outline-offset: 2px;
+}
+
+#school-email-signin button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.school-email-signin-actions {
+  display: grid;
+  gap: 8px;
+}
+
+#school-email-signin .school-email-signin-actions button[type="button"] {
+  background: transparent;
+  color: var(--link);
+}
+
+#school-email-signin .school-email-signin-actions button[type="button"]:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+#school-email-signin-status {
+  min-height: 1em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 #login-form button:focus-visible,
 #signup-button:focus-visible {
   outline: 3px solid rgb(97 85 245 / 40%);
@@ -324,7 +432,7 @@ main {
 
 .student-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   flex: 0 0 auto;
   gap: 4px;
   margin: 0 -12px;
@@ -1159,7 +1267,7 @@ main {
 }
 
 .student-nav {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .student-nav button,

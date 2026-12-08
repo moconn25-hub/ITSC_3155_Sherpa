@@ -2,6 +2,7 @@ const { promisify } = require("node:util");
 const { randomBytes, scrypt: scryptCallback } = require("node:crypto");
 const { generateStudentRoadmap } = require("../roadmap/generate");
 const { createSession } = require("./signin");
+const { isUniversityEmail } = require("./school-email-verification");
 
 const scrypt = promisify(scryptCallback);
 
@@ -13,7 +14,7 @@ const studentSkills = [
   "Computer Systems",
   "Databases"
 ];
-const yearClassifications = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"];
+const yearClassifications = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate", "Doctoral"];
 
 class SignupValidationError extends Error {
   constructor(message) {
@@ -61,6 +62,11 @@ function normalizeSignup(input) {
   const role = input.role;
   if (!["student", "teacher", "employer"].includes(role)) {
     throw new SignupValidationError("Choose Student, Teacher, or Employer.");
+  }
+  if (role === "student" && !isUniversityEmail(email)) {
+    throw new SignupValidationError(
+      "Students must use a university .edu email address. Configure trusted school domains for other addresses."
+    );
   }
 
   const signup = { firstName, lastName, email, password: input.password, role };

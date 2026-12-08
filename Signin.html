@@ -4,8 +4,11 @@
     <meta charset="utf-8">
     <link rel="stylesheet" href="signin.css">
     <link rel="stylesheet" href="network.css">
+    <link rel="stylesheet" href="course-reviews.css">
     <script src="scroll-drag.js" defer></script>
     <script src="signin.js" defer></script>
+    <script src="school-email-signin.js" defer></script>
+    <script src="course-reviews.js" defer></script>
     <script src="network.js" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign in | Sherpa</title>
@@ -19,42 +22,52 @@
           <p>A tool that guides you through the way.<br>Sign in to begin your climb.</p>
         </header>
 
-<body>
-  <main>
-    <section id="login-view" aria-labelledby="welcome-heading">
-      <header>
-        <p>Sherpa</p>
-        <h1 id="welcome-heading">Welcome back!</h1>
-        <p>A tool that guides you through the way.<br>Sign in to begin your climb.</p>
-      </header>
+        <form id="login-form" method="post">
+          <p id="login-error" role="alert" hidden></p>
 
-      <form id="login-form" method="post">
-        <p id="login-error" role="alert" hidden></p>
+          <div>
+            <label for="role">Sign in as</label>
+            <select id="role" name="role" required>
+              <option value="" selected disabled>Select your role</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="employer">Employer</option>
+            </select>
+          </div>
 
-        <div>
-          <label for="role">Sign in as</label>
-          <select id="role" name="role" required>
-            <option value="" selected disabled>Select your role</option>
-            <option value="student">Student</option>
-            <option value="instructor">Teacher</option>
-            <option value="employer">Employer</option>
-          </select>
-        </div>
+          <div>
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          </div>
 
-        <div>
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
-        </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password"
+              placeholder="Enter your password" required>
+          </div>
 
-        <div>
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password"
-            placeholder="Enter your password" required>
-        </div>
+          <button type="submit">Sign in</button>
+        </form>
 
-        <button type="submit">Sign in</button>
-      </form>
-      
+        <section id="school-email-signin" data-school-email-signin aria-labelledby="school-email-signin-heading">
+          <h2 id="school-email-signin-heading">Looking to review a course?</h2>
+          <p>Students can sign in to an existing Sherpa account with a one-time code sent to their university email.</p>
+          <form id="school-email-signin-form" data-school-email-request>
+            <label for="school-email-signin-email">University email address</label>
+            <input id="school-email-signin-email" data-school-email type="email" autocomplete="email" maxlength="254" placeholder="you@university.edu" required>
+            <button type="submit">Send sign-in code</button>
+          </form>
+          <form id="school-email-code-form" data-school-email-verify hidden>
+            <label for="school-email-signin-code">Six-digit sign-in code</label>
+            <input id="school-email-signin-code" data-school-code type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            <div class="school-email-signin-actions">
+              <button type="submit">Verify and open Course Reviews</button>
+              <button id="school-email-change" data-school-email-change type="button">Use a different email</button>
+            </div>
+          </form>
+          <p id="school-email-signin-status" data-school-email-status role="status" aria-live="polite"></p>
+        </section>
+
         <footer>
           <p>New to Sherpa? <a id="signup-button" href="index.html">Sign up</a></p>
           <p>Your space. Sign in with the account you created.</p>
@@ -85,7 +98,7 @@
             <p id="home-count">0 courses completed</p>
           </section>
           <div class="quick-actions" aria-label="Quick actions">
-            <button class="quick-action" type="button" data-student-page="roadmap">
+            <button class="quick-action" type="button" data-student-page="course-reviews">
               <img src="dashboard-assets/student/8c3be.svg" alt="" aria-hidden="true">
               <span>Courses</span>
             </button>
@@ -146,6 +159,11 @@
           <h2 id="student-skills-heading">Skills</h2>
           <p>Your skill dashboard is coming soon. The assessment from sign-up helped personalize your saved roadmap.</p>
         </section>
+        <section class="student-panel destination-panel course-review-panel" data-student-panel="course-reviews" aria-labelledby="student-course-reviews-heading" data-drag-scroll hidden>
+          <p class="dashboard-eyebrow">Course catalog</p>
+          <h2 id="student-course-reviews-heading">Course Reviews</h2>
+          <div class="course-review-mount"></div>
+        </section>
         <section class="student-panel destination-panel" data-student-panel="network" aria-labelledby="student-network-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Community</p>
           <h2 id="student-network-heading">Network</h2>
@@ -184,6 +202,7 @@
               <option value="Junior">Junior</option>
               <option value="Senior">Senior</option>
               <option value="Graduate">Graduate</option>
+              <option value="Doctoral">Doctoral</option>
             </select>
             <button type="submit">Save profile</button>
             <p class="profile-save-status" role="status" aria-live="polite"></p>
@@ -199,6 +218,9 @@
           </button>
           <button type="button" data-student-page="skills">
             <img src="dashboard-assets/student/3df6b.svg" alt="" aria-hidden="true"><span>Skills</span>
+          </button>
+          <button type="button" data-student-page="course-reviews" aria-label="Course Reviews">
+            <img src="dashboard-assets/student/8c3be.svg" alt="" aria-hidden="true"><span>Reviews</span>
           </button>
           <button type="button" data-student-page="network">
             <img src="dashboard-assets/student/46603.svg" alt="" aria-hidden="true"><span>Network</span>
@@ -265,7 +287,7 @@
         <section class="role-panel destination-panel" data-role-panel="courses" aria-labelledby="teacher-courses-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Teaching tools</p>
           <h2 id="teacher-courses-heading">Course Reviews</h2>
-          <p>Course review tools are coming soon. You can still explore the course catalog from this space.</p>
+          <div class="course-review-mount"></div>
         </section>
         <section class="role-panel destination-panel" data-role-panel="network" aria-labelledby="teacher-network-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Community</p>
@@ -350,7 +372,7 @@
             </button>
             <button type="button" data-role-page="courses">
               <img src="dashboard-assets/employer/6315b.svg" alt="" aria-hidden="true">
-              <strong>Course Reviews</strong>
+              <strong>Course Insights</strong>
               <img src="dashboard-assets/employer/a62c7.svg" alt="" aria-hidden="true">
             </button>
             <div class="employer-utility-row">
@@ -365,8 +387,8 @@
         </section>
         <section class="role-panel destination-panel" data-role-panel="courses" aria-labelledby="employer-courses-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Talent insights</p>
-          <h2 id="employer-courses-heading">Course Reviews</h2>
-          <p>Course review tools are coming soon. They will help you explore skills taught across the curriculum.</p>
+          <h2 id="employer-courses-heading">Course Insights</h2>
+          <p>Course insight tools are not available for employer accounts yet.</p>
         </section>
         <section class="role-panel destination-panel" data-role-panel="network" aria-labelledby="employer-network-heading" data-drag-scroll hidden>
           <p class="dashboard-eyebrow">Community</p>
@@ -413,6 +435,151 @@
           <button type="button" data-role-page="profile"><img src="dashboard-assets/employer/0c1ed.svg" alt="" aria-hidden="true"><span>Profile</span></button>
         </nav>
       </section>
+
+      <template id="course-reviews-template">
+        <div class="course-review-app">
+          <a class="course-review-admin-link" href="/course-verifications.html" hidden>
+            Review student course proof
+          </a>
+          <div class="course-review-list-view">
+            <label class="course-review-search-label">
+              Search courses
+              <input class="course-review-search" type="search" placeholder="Search courses..." autocomplete="off">
+            </label>
+            <section class="course-review-school-email-signin" data-school-email-signin aria-label="School email sign-in">
+              <h3>Sign in with your school email</h3>
+              <p>Students can use a one-time code for an existing Sherpa account to access Course Reviews.</p>
+              <form data-school-email-request>
+                <label class="course-review-school-email-label">
+                  University email address
+                  <input data-school-email type="email" autocomplete="email" maxlength="254" placeholder="you@university.edu" required>
+                </label>
+                <button class="course-review-school-email-button" type="submit">Send sign-in code</button>
+              </form>
+              <form data-school-email-verify hidden>
+                <label class="course-review-school-email-label">
+                  Six-digit sign-in code
+                  <input data-school-code type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                </label>
+                <div class="course-review-school-email-actions">
+                  <button class="course-review-school-email-button" type="submit">Verify and open Course Reviews</button>
+                  <button class="course-review-school-email-change" data-school-email-change type="button">Use a different email</button>
+                </div>
+              </form>
+              <p class="course-review-school-email-status" data-school-email-status role="status" aria-live="polite"></p>
+            </section>
+            <p class="course-review-catalog-info" aria-live="polite"></p>
+            <div class="course-review-card-list" aria-live="polite"></div>
+            <p class="course-review-list-status" role="status" aria-live="polite"></p>
+          </div>
+          <section class="course-review-detail-view" aria-label="Course details" hidden>
+            <button class="course-review-back" type="button"><span aria-hidden="true">←</span> Course Reviews</button>
+            <div class="course-review-course-detail">
+              <p class="course-review-course-code"></p>
+              <div class="course-review-detail-heading">
+                <h3 class="course-review-course-title"></h3>
+                <p class="course-review-detail-rating"></p>
+              </div>
+              <p class="course-review-description"></p>
+              <a class="course-review-catalog-source" target="_blank" rel="noopener noreferrer" hidden></a>
+              <p class="course-review-sample-note" hidden>Illustrative sample course, not an official catalog entry.</p>
+              <div class="course-review-skill-tags" aria-label="Course skills"></div>
+              <div class="course-review-prerequisites"></div>
+            </div>
+            <section class="course-review-security" hidden>
+              <div class="course-review-email-verification" hidden>
+                <h4>Verify your university email</h4>
+                <p>We’ll send a one-time code to your Sherpa email address. A verified university email is required before you can review a course.</p>
+                <button class="course-review-submit course-review-send-code" type="button">Send verification code</button>
+                <form class="course-review-code-form" hidden>
+                  <label class="course-review-body-label">
+                    Six-digit verification code
+                    <input class="course-review-code-input" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                  </label>
+                  <button class="course-review-submit" type="submit">Verify email</button>
+                </form>
+                <p class="course-review-verification-status" role="status" aria-live="polite"></p>
+              </div>
+              <p class="course-review-teacher-note" hidden>Only students with a verified university email and approved course-completion proof can submit reviews.</p>
+              <div class="course-review-proof" hidden>
+                <h4>Confirm you took this course</h4>
+                <p>Upload a PDF transcript or course-completion document. Redact unrelated personal information. Only designated Sherpa admins can review it; the encrypted document is deleted after a decision.</p>
+                <form class="course-review-proof-form">
+                  <label class="course-review-body-label">
+                    Course-completion proof (PDF, up to 5 MB)
+                    <input class="course-review-proof-input" type="file" accept="application/pdf,.pdf" required>
+                  </label>
+                  <button class="course-review-submit" type="submit">Submit proof</button>
+                </form>
+                <p class="course-review-proof-status" role="status" aria-live="polite"></p>
+              </div>
+            </section>
+            <section class="course-review-composer" aria-labelledby="course-review-form-heading" hidden>
+              <h4 id="course-review-form-heading">Write a review</h4>
+              <form class="course-review-form">
+                <fieldset class="course-review-rating-field">
+                  <legend>Your rating</legend>
+                  <div class="course-review-rating-input" role="radiogroup" aria-label="Choose a rating from 1 to 5 stars"></div>
+                </fieldset>
+                <label class="course-review-body-label">
+                  Term/year taken
+                  <input name="termTaken" type="text" maxlength="40" placeholder="Spring 2027" required>
+                </label>
+                <label class="course-review-body-label">
+                  How did you take this course?
+                  <select name="deliveryFormat" required>
+                    <option value="" selected disabled>Choose a course format</option>
+                    <option value="IN_PERSON">In person</option>
+                    <option value="ONLINE_SYNCHRONOUS">Online, synchronous (e.g. Zoom)</option>
+                    <option value="ONLINE_ASYNCHRONOUS">Online, asynchronous</option>
+                    <option value="HYBRID">Hybrid</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </label>
+                <label class="course-review-body-label course-review-format-details-field" hidden>
+                  Describe the course format
+                  <input name="deliveryFormatDetails" type="text" maxlength="100">
+                </label>
+                <label class="course-review-body-label">
+                  Grade received (self-reported)
+                  <select name="grade" required>
+                    <option value="" selected disabled>Choose a grade</option>
+                    <option>A+</option><option>A</option><option>A-</option>
+                    <option>B+</option><option>B</option><option>B-</option>
+                    <option>C+</option><option>C</option><option>C-</option>
+                    <option>D+</option><option>D</option><option>D-</option>
+                    <option>F</option>
+                    <option value="P">Pass (P)</option>
+                    <option value="NP">No Pass (NP)</option>
+                    <option value="S">Satisfactory (S)</option>
+                    <option value="U">Unsatisfactory (U)</option>
+                    <option value="I">Incomplete (I)</option>
+                    <option value="W">Withdrawal (W)</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </label>
+                <label class="course-review-body-label course-review-grade-details-field" hidden>
+                  Describe your grade
+                  <input name="gradeDetails" type="text" maxlength="30">
+                </label>
+                <label class="course-review-body-label">
+                  Your review
+                  <textarea name="body" rows="4" maxlength="1000" placeholder="Share what you thought of this course..." required></textarea>
+                </label>
+                <div class="course-review-submit-row">
+                  <p class="course-review-submit-status" role="status" aria-live="polite"></p>
+                  <button class="course-review-submit" type="submit">Submit review</button>
+                </div>
+              </form>
+            </section>
+            <section class="course-review-reviews" aria-labelledby="course-review-list-heading">
+              <h4 id="course-review-list-heading">Student and teacher reviews</h4>
+              <div class="course-review-review-list"></div>
+              <p class="course-review-reviews-status" role="status" aria-live="polite"></p>
+            </section>
+          </section>
+        </div>
+      </template>
 
       <template id="network-chat-template">
         <div class="network-content">

@@ -53,6 +53,22 @@ describe("normalizeSignup", () => {
     expect(result.skills[1]).toEqual({ name: "Algorithms", knowsSkill: false });
   });
 
+  it("accepts doctoral students", () => {
+    const result = normalizeSignup({
+      firstName: "Sam",
+      lastName: "Student",
+      email: "sam@example.edu",
+      password: "A-long-demo-password",
+      role: "student",
+      major: "Computer Science, B.S.",
+      yearClassification: "Doctoral",
+      career: "Software Developer / Engineer",
+      skills: studentSkillAnswers
+    });
+
+    expect(result.yearClassification).toBe("Doctoral");
+  });
+
   it("rejects incomplete student assessments and short passwords", () => {
     const signupDetails = {
       firstName: "Sam",
@@ -77,6 +93,20 @@ describe("normalizeSignup", () => {
       yearClassification: "Alumni",
       skills: studentSkillAnswers
     })).toThrow(SignupValidationError);
+  });
+
+  it("requires a school email for student accounts", () => {
+    expect(() => normalizeSignup({
+      firstName: "Sam",
+      lastName: "Student",
+      email: "sam@example.com",
+      password: "A-long-demo-password",
+      role: "student",
+      major: "Computer Science, B.S.",
+      yearClassification: "Junior",
+      career: "Software Developer / Engineer",
+      skills: studentSkillAnswers
+    })).toThrow(/university .edu email address/);
   });
 });
 
