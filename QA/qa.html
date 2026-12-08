@@ -1,0 +1,92 @@
+// To run using Live Server, run the command "node server.js" in the terminal, then open via Live Server.
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="qa.css">
+    <script src="qa.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Q&A | Sherpa</title>
+</head>
+
+<body>
+    <main class="qa-page">
+        <section class="qa-card" aria-labelledby="page-title">
+            <header class="qa-header">
+                <div class="brand" aria-label="Sherpa">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M3.5 18 9.7 9l3.1 4.2 2.3-3.1L20.5 18H3.5Z" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span>Sherpa</span>
+                </div>
+                <button class="close-button" type="button" aria-label="Close">&times;</button>
+            </header>
+
+            <a class="back-link" href="../Signin.html">
+                <span aria-hidden="true">&larr;</span>
+                Course library
+            </a>
+
+            <p class="eyebrow">TEACHERS · CONTRIBUTE</p>
+            <h1 id="page-title">Add a question.</h1>
+            <p class="intro">Share your expertise with a clear question and the answers students should know.</p>
+
+            <form id="qa-form">
+                <p class="field-label contribution-label">Contributing to</p>
+                <div class="course-card">
+                    <strong>Introduction to algorithms</strong>
+                    <span>Beginner · 8 lessons</span>
+                    <small>COMPUTER SCIENCE</small>
+                </div>
+
+                <div class="field-group">
+                    <div class="label-row">
+                        <label for="question">Question</label>
+                        <span>Required</span>
+                    </div>
+                    <textarea id="question" name="question"
+                        placeholder="e.g. What is the time complexity of binary search?" required></textarea>
+                    <p class="help-text">Ask one clear question about this course.</p>
+                </div>
+
+                <fieldset class="field-group answer-group">
+                    <legend>Correct Answer <span>Required</span></legend>
+                    <div class="answer-options">
+                        <label class="answer-option">
+                            <input type="checkbox" name="correct" value="0" aria-label="Mark answer 1 as correct">
+                            <input type="text" name="answer1"
+                                placeholder="e.g. O(log n), because each step halves the search space." required>
+                        </label>
+                        <label class="answer-option">
+                            <input type="checkbox" name="correct" value="1" aria-label="Mark answer 2 as correct">
+                            <input type="text" name="answer2" placeholder="Enter another answer" required>
+                        </label>
+                        <label class="answer-option">
+                            <input type="checkbox" name="correct" value="2" aria-label="Mark answer 3 as correct">
+                            <input type="text" name="answer3" placeholder="Optional answer">
+                        </label>
+                        <label class="answer-option">
+                            <input type="checkbox" name="correct" value="3" aria-label="Mark answer 4 as correct">
+                            <input type="text" name="answer4" placeholder="Optional answer">
+                        </label>
+                    </div>
+                    <p class="help-text">Check each answer that is correct. Include the expected answer and an
+                        explanation.</p>
+                </fieldset>
+
+                <button class="submit-button" type="submit">
+                    <span aria-hidden="true">+</span>
+                    Submit CS Q&amp;A
+                </button>
+                <p class="status" id="qa-status" role="status" aria-live="polite"></p>
+                <p class="footer-note">Your Q&amp;A will help Sherpa test students in this course.</p>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>

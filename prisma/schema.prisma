@@ -368,3 +368,23 @@ model NetworkPostCommentLike {
   @@id([commentId, userId])
   @@index([userId])
 }
+
+model Question {
+  id         String         @id @default(uuid())
+  courseName String
+  prompt     String
+  createdAt  DateTime       @default(now())
+  options    AnswerOption[]
+}
+
+model AnswerOption {
+  id         String   @id @default(uuid())
+  questionId String
+  text       String
+  isCorrect  Boolean  @default(false)
+  position   Int
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
