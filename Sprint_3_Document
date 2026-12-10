@@ -1,0 +1,24 @@
+Implementation Progress
+
+We added new features including:
+
+  Roadmap Generation
+  Home screen
+  Course Info page
+  Course testing
+  Networking page
+Technical Challenges:
+  The sign-up page's incorrect password notification was not displayed until after filling out the skills page.
+  Sign-up required going back and signing in after making a new account.
+  The quiz display did not match the reference.
+  Some pages were different lengths.
+  The roadmap was too small.
+Engineering Decisions:
+  We split tasks up among team members, which made the work more bearable.
+  We used Copilot to generate much of the code.
+Sprint Reflection:
+  The coding was quite easy thanks to Copilot, and splitting tasks up made the work more bearable.
+
+Next Steps:
+  Record the demo
+  Prepare the presentation
